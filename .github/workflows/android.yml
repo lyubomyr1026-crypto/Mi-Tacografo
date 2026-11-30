@@ -94,6 +94,107 @@ jobs:
             }
           }
           EOF
+          cat > $D/AlarmPlugin.java <<'EOF'
+          package com.mitacografo.app;
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          @CapacitorPlugin(name = "Alarm")
+          public class AlarmPlugin extends Plugin {
+            private PendingIntent alarmPi(String title, String body) {
+              Intent i = new Intent(getContext(), AlarmReceiver.class);
+              i.putExtra("title", title);
+              i.putExtra("body", body);
+              return PendingIntent.getBroadcast(getContext(), 7001, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            }
+            @PluginMethod
+            public void set(PluginCall call) {
+              Double at = call.getDouble("at");
+              if (at == null) { call.reject("no time"); return; }
+              try {
+                AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+                Intent show = new Intent(getContext(), MainActivity.class);
+                PendingIntent showPi = PendingIntent.getActivity(getContext(), 7002, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at.longValue(), showPi), alarmPi(call.getString("title", "Alarm"), call.getString("body", "")));
+                call.resolve();
+              } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            }
+            @PluginMethod
+            public void cancel(PluginCall call) {
+              try {
+                AlarmManager am = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+                am.cancel(alarmPi("", ""));
+                call.resolve();
+              } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            }
+            @PluginMethod
+            public void battery(PluginCall call) {
+              try {
+                PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                if (Build.VERSION.SDK_INT >= 23 && !pm.isIgnoringBatteryOptimizations(getContext().getPackageName())) {
+                  Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()));
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  getContext().startActivity(i);
+                }
+                call.resolve();
+              } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            }
+          }
+          EOF
+          cat > $D/AlarmReceiver.java <<'EOF'
+          package com.mitacografo.app;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.net.Uri;
+          import android.os.Build;
+          public class AlarmReceiver extends BroadcastReceiver {
+            public static final String CH = "alarm_clock_v1";
+            @Override
+            public void onReceive(Context c, Intent i) {
+              NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              Uri snd = Uri.parse("android.resource://" + c.getPackageName() + "/raw/alarm");
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(CH, "Alarm", NotificationManager.IMPORTANCE_HIGH);
+                AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+                ch.setSound(snd, aa);
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 600, 300, 600});
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+              }
+              Intent open = new Intent(c, MainActivity.class);
+              open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+              PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
+              b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+               .setContentTitle(i.getStringExtra("title"))
+               .setContentText(i.getStringExtra("body"))
+               .setCategory(Notification.CATEGORY_ALARM)
+               .setContentIntent(pi)
+               .setFullScreenIntent(pi, true)
+               .setAutoCancel(true);
+              if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX).setSound(snd);
+              Notification n = b.build();
+              n.flags |= Notification.FLAG_INSISTENT;
+              nm.notify(777, n);
+            }
+          }
+          EOF
           cat > $D/MainActivity.java <<'EOF'
           package com.mitacografo.app;
           import android.os.Bundle;
@@ -102,6 +203,7 @@ jobs:
             @Override
             public void onCreate(Bundle savedInstanceState) {
               registerPlugin(SaveFilePlugin.class);
+              registerPlugin(AlarmPlugin.class);
               super.onCreate(savedInstanceState);
             }
           }
@@ -127,9 +229,12 @@ jobs:
                   '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n'
                   '    <uses-permission android:name="android.permission.VIBRATE"/>\n'
                   '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n'
-                  '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    ')
+                  '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n'
+                  '    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>\n'
+                  '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>\n    ')
           assert '<application' in s
           s = s.replace('<application', perm + '<application', 1)
+          s = s.replace('</application>', '    <receiver android:name=".AlarmReceiver" android:exported="false"/>\n    </application>', 1)
           open(p, 'w', encoding='utf8').write(s)
           PY
       - name: Номер версії (щоб APK оновлювався поверх старого)
@@ -140,6 +245,10 @@ jobs:
       - name: Build
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Підпис APK (відбиток має бути 5E:7E:49:DB…)
+        run: |
+          A=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $A verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: mi-tacografo-apk
