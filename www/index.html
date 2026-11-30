@@ -123,7 +123,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b37</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b38</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -188,7 +188,7 @@ function syncNotes(){try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.
  L.sort((x,y)=>x.ms-y.ms);const key=JSON.stringify(L);if(key===lastNN)return;lastNN=key;
  const ids=[];for(let i=11;i<=30;i++)ids.push({id:i});
  LN.cancel({notifications:ids}).catch(()=>{}).then(()=>{if(!L.length)return;return LN.requestPermissions().then(()=>LN.createChannel({id:'notes',name:'Warnings',importance:4,vibration:true,visibility:1}).catch(()=>{})).then(()=>LN.schedule({notifications:L.slice(0,19).map((x,i)=>({id:11+i,title:'Mi Tacógrafo',body:x.b,channelId:'notes',schedule:{at:new Date(x.ms),allowWhileIdle:true}}))}))}).catch(()=>{})}catch(e){}}
-function syncAlarm(){try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const LN=(C.Plugins||{}).LocalNotifications;if(!LN)return;const key=S.alarm||'';if(key===lastNA)return;lastNA=key;
+function syncAlarm(){try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;const LN=(C.Plugins||{}).LocalNotifications;if(!LN)return;const key=S.alarm||'';if(key===lastNA)return;lastNA=key;const AP=(C.Plugins||{}).Alarm;if(AP){AP.cancel().catch(()=>{});const ms0=new Date(key).getTime();if(key&&ms0>Date.now()){AP.set({at:ms0,title:t('alr'),body:'Mi Tacógrafo '+key.slice(11,16)}).catch(()=>{});if(!lsg('mitacografo.bat')){lss('mitacografo.bat','1');AP.battery().catch(()=>{})}}return}
  LN.cancel({notifications:[{id:7}]}).catch(()=>{}).then(()=>{if(!key)return;const ms=new Date(key).getTime();if(!(ms>Date.now()))return;
   return LN.requestPermissions().then(()=>LN.createChannel({id:'alarm2',name:'Alarm',importance:5,sound:'alarm.wav',vibration:true,visibility:1}).catch(()=>{})).then(()=>LN.schedule({notifications:[{id:7,title:t('alr'),body:'Mi Tacógrafo '+key.slice(11,16),channelId:'alarm2',schedule:{at:new Date(ms),allowWhileIdle:true}}]}))}).catch(()=>{})}catch(e){}}
 function norm(o){return{ver:4,lang:o.lang==='es'?'es':'uk',shifts:Array.isArray(o.shifts)?o.shifts:[],rests:Array.isArray(o.rests)?o.rests:[],trips:Array.isArray(o.trips)?o.trips:[],adj:o.adj&&typeof o.adj==='object'?o.adj:{},adjExt:o.adjExt&&typeof o.adjExt==='object'?o.adjExt:{},dd:o.dd&&typeof o.dd==='object'?o.dd:{},adjRed:+o.adjRed||0,favC:Array.isArray(o.favC)?o.favC:[],wkAs:o.wkAs&&typeof o.wkAs==='object'?o.wkAs:{},lastWk:typeof o.lastWk==='string'?o.lastWk:'',alarm:typeof o.alarm==='string'?o.alarm:'',alarmH:+o.alarmH||0,dep:o.dep&&typeof o.dep==='object'?o.dep:{},depFor:typeof o.depFor==='string'?o.depFor:'',lead:typeof o.lead==='number'?o.lead:60,tone:+o.tone||0,rp:Object.assign({d:20,mode:'km',rk:0.12,rd:70,nom:0},o.rp&&typeof o.rp==='object'?o.rp:{}),exp:Array.isArray(o.exp)?o.exp:[]}}
