@@ -241,6 +241,17 @@ jobs:
         run: |
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"0.4.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
+      - name: Явний підпис ключем з репозиторію
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/build.gradle'
+          s = open(p, encoding='utf8').read()
+          sc = 'signingConfigs {\n        debug {\n            storeFile file("../../debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }\n    '
+          assert 'buildTypes {' in s
+          s = s.replace('buildTypes {', sc + 'buildTypes {', 1)
+          open(p, 'w', encoding='utf8').write(s)
+          PY
+          grep -n -A8 "signingConfigs" android/app/build.gradle
       - run: npx cap sync android
       - name: Build
         working-directory: android
