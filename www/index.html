@@ -123,7 +123,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b39</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b41</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -247,10 +247,15 @@ function alerts(){const box=$('#al');if(!box)return;const a=act();let m=[],key='
  box.innerHTML=m.map(x=>`<div class="ban${x[0]==='b'?' b':''}${key!==lastAl?' new':''}">${esc(x[1])}</div>`).join('');
  if(al){playTone(S.tone);box.insertAdjacentHTML('beforeend','<button class="p full" style="margin:0 0 8px" onclick="alarmOff()">'+esc(t('alrx'))+'</button>')}else if(key&&key!==lastAl)beep();lastAl=key}
 function restList(){return S.shifts.filter(s=>s.end).sort((a,b)=>a.start.localeCompare(b.start)).map(s=>{const p=pauseOf(s),n=S.shifts.filter(x=>x.start>s.start).sort((a,b)=>a.start.localeCompare(b.start))[0];return{id:s.id,st:s.end,en:n?n.start:nowS(),m:p.min,on:p.on}})}
-function debts(){const R=restList(),used=new Set(),out=[];
- for(const r of R){if(r.m>=1440&&r.m<2700){const D=2700-r.m,d1=dk(r.st),d2=dk(r.en),sp=mon(d2)!==mon(d1),w=(S.wkAs[r.id]&&sp)?mon(d2):mon(d1),dl=addD(w,27);
-  const c=R.find(x=>x.id!==r.id&&!used.has(x.id)&&x.st>=r.en&&x.en<=addD(dl,1)+'T00:00'&&(x.m>=2700+D||(x.m<1440&&x.m>=540+D)));
-  if(c)used.add(c.id);out.push({r,D,w,dl,c,sp})}}
+function weeklyPlan(){const R=restList().filter(r=>r.m>=1440),n=R.length,ch=new Set(),seq=[];if(!n)return{ch,R,seq};
+ const dbt=r=>r.m>=2700?0:2700-r.m,red=r=>r.m<2700,INF=1e12,dp=Array(n).fill(INF),pv=Array(n).fill(-1);dp[0]=dbt(R[0])+1;
+ for(let j=1;j<n;j++)for(let i=0;i<j;i++){if(dp[i]>=INF||R[j].st<R[i].en)continue;const c=dp[i]+1+dbt(R[j])+(dMin(R[i].en,R[j].st)>8640?1e6:0)+(red(R[i])&&red(R[j])?5e5:0);if(c<dp[j]){dp[j]=c;pv[j]=i}}
+ for(let k=n-1;k>=0;k=pv[k]){ch.add(R[k].id);seq.push(R[k]);if(pv[k]<0)break}
+ seq.reverse();return{ch,R,seq}}
+function debts(){const P=weeklyPlan(),R=restList(),used=new Set(),out=[];
+ for(const r of P.R){if(!P.ch.has(r.id)||r.m>=2700)continue;const D=2700-r.m,d1=dk(r.st),d2=dk(r.en),sp=mon(d2)!==mon(d1),w=(S.wkAs[r.id]&&sp)?mon(d2):mon(d1),dl=addD(w,27);
+  const c=R.find(x=>x.id!==r.id&&!used.has(x.id)&&x.st>=r.en&&x.en<=addD(dl,1)+'T00:00'&&(P.ch.has(x.id)?x.m>=2700+D:x.m>=540+D));
+  if(c)used.add(c.id);out.push({r,D,w,dl,c,sp})}
  return out}
 function toggleWk(id){S.wkAs[id]=S.wkAs[id]?0:1;save();render()}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'.'+k.slice(5,7),L2=debts().filter(d=>!d.c||d.dl>=addD(td,-28));let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
@@ -274,17 +279,22 @@ let expD='',expN='';
 function expMenu(data,nm){expD=data;expN=nm;const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('exp')}</h2><div class="row"><button class="p" onclick="txCopy()">${t('cpb')}</button>${navigator.share?`<button onclick="expShare()">${t('exps')}</button>`:''}</div><div id="ex-m" class="mut" style="margin-top:8px;font-weight:700"></div><div class="mut" style="margin-top:10px">${t('cpn')}</div><textarea id="tx" readonly style="${TXS}"></textarea><div class="row"><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;$('#tx').value=data;dg.showModal()}
 function expFile(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(expD);a.download=expN;document.body.appendChild(a);a.click();a.remove();const m=$('#ex-m');if(m)m.textContent=t('expn')+' '+expN}
 function expShare(){try{const f=new File([expD],expN,{type:'application/json'}),o=navigator.canShare&&navigator.canShare({files:[f]})?{files:[f],title:expN}:{title:expN,text:expD};navigator.share(o).catch(()=>{})}catch(e){alert(String(e))}}
-Object.assign(L.uk,{pl0:'Варіанти компенсації:',plA:'Одна пауза ≥',plB:'Спершу тижневий 45:00, потім пауза ≥',plC:'Окрема пауза-компенсація ≥',plS:'початок до',plX:'вже не встигаєш',plQ:'перевір: компенсація й тижневий окремо'});
-Object.assign(L.es,{pl0:'Opciones de compensación:',plA:'Un solo descanso ≥',plB:'Primero semanal 45:00 y luego descanso ≥',plC:'Compensación aparte ≥',plS:'inicio antes de',plX:'ya no llegas',plQ:'consúltalo: compensación y semanal por separado'});
+Object.assign(L.uk,{pl0:'Варіанти компенсації:',plA:'Одна пауза ≥',plB:'Спершу тижневий 45:00, потім пауза ≥',plC:'Додатковий відпочинок понад потрібні тижневі ≥',plS:'початок до',plX:'вже не встигаєш',plQ:'програма сама визначає, чи потрібен він як тижневий'});
+Object.assign(L.es,{pl0:'Opciones de compensación:',plA:'Un solo descanso ≥',plB:'Primero semanal 45:00 y luego descanso ≥',plC:'Descanso extra sobre los semanales necesarios ≥',plS:'inicio antes de',plX:'ya no llegas',plQ:'el programa decide si hace falta como semanal'});
 function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w.resting?w.dl:null,big=d.D>=900,need=big?2700+d.D:540+d.D,ls=addMin(endL,-need),
  ln=(lb,m,ok,s,ex)=>`<div class="mut ${ok?'':'badc'}">${ok?'▸':'✗'} ${lb} <b>${hm(m)}</b> · ${ok?t('plS')+' '+fdt(s):t('plX')}${ok&&ex?' ⚠ '+ex:''}</div>`;
  const sa=wd&&wd<ls?wd:ls;let h=`<div class="mut" style="margin-top:6px"><b>${t('pl0')}</b></div>`+ln(t('plA'),need,sa>=now,sa);
  if(big){h+=ln(t('plB'),need,addMin(now,2700)<=ls,ls);const c=540+d.D,lc=addMin(endL,-c);h+=ln(t('plC'),c,lc>=now,lc,t('plQ'))}
  return h}
+Object.assign(L.uk,{exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
+Object.assign(L.es,{exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
+function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
+ for(let k=1;k<P.seq.length;k++){const a=P.seq[k-1],b=P.seq[k];if(a.m<2700&&b.m<2700){const ca=lc(a),cb=lc(b);out.push({a,b,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}}return out}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'.'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
  const row=d=>{const over=!d.c&&td>d.dl,days=Math.round((new Date(d.dl+'T12:00')-new Date(td+'T12:00'))/864e5);
   return `<div class="item" style="cursor:default"><div><b>${t('cmpd')} ${hm(d.D)}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(d.D>=900?2700+d.D:540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.c||over?'':plan(d)}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`};
  let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
+ h+=twoRed().filter(x=>x.b.en>=addD(td,-28)+'T00:00').map(x=>`<div class="mut ${x.home?'badc':'wnc'}" style="margin:6px 0">${x.unk?t('t2u'):x.home?t('t2h'):t('t2o')+' '+hm(x.need)} (${fdt(x.a.st)}, ${fdt(x.b.st)})</div>`).join('');
  h+=op.length?op.map(row).join(''):`<div class="big okc" style="font-size:24px">✓ ${t('cmpn')}</div>`;
  if(cl.length)h+=`<details style="margin-top:10px"><summary class="mut">${t('cmpc')} (${cl.length})</summary>${cl.map(row).join('')}</details>`;
  return h+'</div>'}
@@ -388,6 +398,7 @@ function home(){
   const td=nowS().slice(0,10),ws=mon(td),a=act();
   const dp=curPeriod(),day={min:dp.min,ok:true},wk=weekTot(ws),pwk=weekTot(addD(ws,-7)),bi={min:wk.min+pwk.min,ok:wk.ok&&pwk.ok};
   let ext=S.adjExt[ws]||0;for(const g of groups()){if(dk(g[0].start)>=ws&&dk(g[0].start)<=addD(ws,6)&&g.reduce((n,s)=>n+(s.drive||0),0)>540)ext++}
+  const dmx=day.min>540&&ext<=2&&day.min<=600?10:9;
   let h='';
   if(a){const el=dMin(dp.start||a.start,nowS());
     if(false&&el>=780)h+=`<div class="ban b">${t('o13')}</div>`;else if(false&&el>=750)h+=`<div class="ban">${t('w13')}</div>`}
@@ -396,7 +407,7 @@ function home(){
   if(a)h+=`<div class="big" id="el">${hm(dMin(a.start,nowS()))}</div><div class="mut">${t('el')} · ${fdt(a.start)} · ${esc(a.sc)} ${esc(a.sp)}</div>`;
   h+='</div>';
   if(a)h+=`<button class="full" style="margin-top:0" onclick="edit(${a.id})">${t('ed')}</button>`;
-  h+=(a?endForm(a):startForm())+meter(t('today')+' (9:00)',day.min,9,day.ok)+(a?liveForm(a):'');
+  h+=(a?endForm(a):startForm())+meter(t('today')+' ('+dmx+':00)',day.min,dmx,day.ok,dmx===10?' · '+t('exn')+': '+ext+'/2':'')+(a?liveForm(a):'');
   h+=`<div class="card ex"><div class="mut">${t('ext')}</div><div class="big">${ext} / 2</div></div>`+leaveCard()+wkCard()+redCard()+compCard();
   const aw=S.adj[ws]||0,ab=aw+(S.adj[addD(ws,-7)]||0);
   h+=meter(t('week'),wk.min,56,wk.ok,aw?` · ${t('adjn')}: ${hm(aw)}`:'')+meter(t('bi'),bi.min,90,bi.ok,ab?` · ${t('adjn')}: ${hm(ab)}`:'');
