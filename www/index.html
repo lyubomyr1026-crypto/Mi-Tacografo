@@ -119,11 +119,12 @@ nav button.on{color:var(--acc);box-shadow:none}nav button.on .ic{filter:none}
 .wk{background:#1f3a68;border-left:4px solid #3b82f6;color:var(--ink)}
 nav button:nth-child(1).on{color:#60a5fa}nav button:nth-child(2).on{color:#ff9f1c}nav button:nth-child(3).on{color:#34d27b}nav button:nth-child(4).on{color:#c084fc}nav button:nth-child(5).on{color:#22d3ee}
 nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child(2).on{box-shadow:inset 0 3px 0 #ff9f1c}nav button:nth-child(3).on{box-shadow:inset 0 3px 0 #34d27b}nav button:nth-child(4).on{box-shadow:inset 0 3px 0 #c084fc}nav button:nth-child(5).on{box-shadow:inset 0 3px 0 #22d3ee}
+.x10{color:#ffb454;font-size:.6em;font-weight:600;white-space:nowrap}.ex-n{color:#ffb454}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b41</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b42</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -286,8 +287,8 @@ function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w
  const sa=wd&&wd<ls?wd:ls;let h=`<div class="mut" style="margin-top:6px"><b>${t('pl0')}</b></div>`+ln(t('plA'),need,sa>=now,sa);
  if(big){h+=ln(t('plB'),need,addMin(now,2700)<=ls,ls);const c=540+d.D,lc=addMin(endL,-c);h+=ln(t('plC'),c,lc>=now,lc,t('plQ'))}
  return h}
-Object.assign(L.uk,{exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
-Object.assign(L.es,{exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
+Object.assign(L.uk,{ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
+Object.assign(L.es,{ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
 function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
  for(let k=1;k<P.seq.length;k++){const a=P.seq[k-1],b=P.seq[k];if(a.m<2700&&b.m<2700){const ca=lc(a),cb=lc(b);out.push({a,b,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}}return out}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'.'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
@@ -389,16 +390,16 @@ function brkLine(){const s=S.shifts.filter(x=>x.end).sort((a,b)=>b.start.localeC
  const b=brkStat(s);return `<div class="mut" style="margin-top:8px"><span onclick="editPause(${s.id})" style="text-decoration:underline;cursor:pointer">${t('rst')}: <b>${hm(b.p.min)}</b> ✎</span> ${b.p.man?t('paum'):b.p.on?t('ron'):t('paua')} · <span class="${b.c}">${t(b.k)}</span></div><div class="mut">${t('brk')}: <span class="nv">${t('brkn')}</span></div>`}
 const actTrip=()=>S.trips.find(x=>!x.end);
 
-function meter(label,used,max,ok,note){
+function meter(label,used,max,ok,note,alt){
   const p=Math.min(100,used/(max*60)*100),c=used>max*60?'b':p>85?'w':'';
-  return `<div class="card mt m${max}"><div class="mt-h"><div><div class="mut">${label}</div><div class="big">${hm(used)} <span class="mut">/ ${max}:00</span></div></div><div class="lf ${c}"><span>${t('left')}</span><b>${hm(max*60-used)}</b></div></div>
-  <div class="bar"><i class="${c}" style="width:${p}%"></i></div>${ok?'':`<div class="mut"><span class="nv">${t('nv')} (${t('unv')})</span></div>`}${note?`<div class="mut">${note.replace(/^ · /,'')}</div>`:''}</div>`}
+  return `<div class="card mt m${max}"><div class="mt-h"><div><div class="mut">${label}</div><div class="big">${hm(used)} <span class="mut">/ ${max}:00</span>${alt?` <span class="x10">(${alt}:00)</span>`:''}</div></div><div class="lf ${c}"><span>${t('left')}</span><b>${hm(max*60-used)}</b></div></div>
+  <div class="bar"><i class="${c}" style="width:${p}%"></i></div>${ok?'':`<div class="mut"><span class="nv">${t('nv')} (${t('unv')})</span></div>`}${note?`<div class="mut ex-n">${note.replace(/^ · /,'')}</div>`:''}</div>`}
 
 function home(){
   const td=nowS().slice(0,10),ws=mon(td),a=act();
   const dp=curPeriod(),day={min:dp.min,ok:true},wk=weekTot(ws),pwk=weekTot(addD(ws,-7)),bi={min:wk.min+pwk.min,ok:wk.ok&&pwk.ok};
   let ext=S.adjExt[ws]||0;for(const g of groups()){if(dk(g[0].start)>=ws&&dk(g[0].start)<=addD(ws,6)&&g.reduce((n,s)=>n+(s.drive||0),0)>540)ext++}
-  const dmx=day.min>540&&ext<=2&&day.min<=600?10:9;
+  const dmx=day.min>540&&ext<=2&&day.min<=600?10:9,avail=Math.max(0,2-(ext-(day.min>540?1:0)));
   let h='';
   if(a){const el=dMin(dp.start||a.start,nowS());
     if(false&&el>=780)h+=`<div class="ban b">${t('o13')}</div>`;else if(false&&el>=750)h+=`<div class="ban">${t('w13')}</div>`}
@@ -407,7 +408,7 @@ function home(){
   if(a)h+=`<div class="big" id="el">${hm(dMin(a.start,nowS()))}</div><div class="mut">${t('el')} · ${fdt(a.start)} · ${esc(a.sc)} ${esc(a.sp)}</div>`;
   h+='</div>';
   if(a)h+=`<button class="full" style="margin-top:0" onclick="edit(${a.id})">${t('ed')}</button>`;
-  h+=(a?endForm(a):startForm())+meter(t('today')+' ('+dmx+':00)',day.min,dmx,day.ok,dmx===10?' · '+t('exn')+': '+ext+'/2':'')+(a?liveForm(a):'');
+  h+=(a?endForm(a):startForm())+meter(t('today')+' ('+dmx+':00)',day.min,dmx,day.ok,dmx===10?t('exn')+': '+ext+'/2':(avail>0?t('ex9')+' '+avail+' / 2':t('ex0')+' ('+ext+'/2)'),dmx===9&&avail>0?10:0)+(a?liveForm(a):'');
   h+=`<div class="card ex"><div class="mut">${t('ext')}</div><div class="big">${ext} / 2</div></div>`+leaveCard()+wkCard()+redCard()+compCard();
   const aw=S.adj[ws]||0,ab=aw+(S.adj[addD(ws,-7)]||0);
   h+=meter(t('week'),wk.min,56,wk.ok,aw?` · ${t('adjn')}: ${hm(aw)}`:'')+meter(t('bi'),bi.min,90,bi.ok,ab?` · ${t('adjn')}: ${hm(ab)}`:'');
