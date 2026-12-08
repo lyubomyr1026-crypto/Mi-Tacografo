@@ -121,11 +121,18 @@ nav button:nth-child(1).on{color:#60a5fa}nav button:nth-child(2).on{color:#ff9f1
 nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child(2).on{box-shadow:inset 0 3px 0 #ff9f1c}nav button:nth-child(3).on{box-shadow:inset 0 3px 0 #34d27b}nav button:nth-child(4).on{box-shadow:inset 0 3px 0 #c084fc}nav button:nth-child(5).on{box-shadow:inset 0 3px 0 #22d3ee}
 .ib{list-style:none;display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;color:var(--warn);font-size:20px;font-weight:700;cursor:pointer}summary.ib::-webkit-details-marker{display:none}details[open]>.ib{margin-bottom:6px;background:var(--accbg)}
 .x10{color:#ffb454;font-size:.6em;font-weight:600;white-space:nowrap}.ex-n{color:#ffb454}
+.item.sh{align-items:flex-start}.shl{min-width:0}.tl{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.tl i{font-style:normal;font-size:14px;width:16px;flex:none}.tl.st i{color:#34d27b}.tl.en i{color:#ff6b63}
+.tl .tt{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.tl.st .tt{color:#6ee7a0}.tl.en .tt{color:#ff9a93}
+.tl .dd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--mut)}
+.cc{margin-top:6px;font-size:14px;color:var(--mut)}.cp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-weight:600;color:var(--ink)}
+.shr{text-align:right;flex:1;min-width:0}.kmv{font-size:26px;font-weight:800}.kmv small{font-size:14px;font-weight:600;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-top:3px;color:var(--mut);text-align:left}.kv b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.kv em{font-size:12px;opacity:.8;font-style:normal;align-self:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b43</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b44</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -552,11 +559,14 @@ function rest(){return pause3Card()+autoRests()}
 function addRest(){const a=v('r-a'),b=v('r-b');if(!a||!b||b<=a)return alert(t('e'));S.rests.push({id:Date.now(),start:a,end:b});save();render()}
 function delRest(id){if(confirm(t('delq'))){S.rests=S.rests.filter(r=>r.id!==id);save();render()}}
 
+function dtp(x){return x?`<span class="dd">${x.slice(8,10)}.${x.slice(5,7)}</span><span class="tt">${x.slice(11,16)}</span>`:`<span class="tt">…</span>`}
+function shRow(s){const e=!!s.end,cp=(c,p)=>{const v=(esc(c)+' '+esc(p)).trim();return v?`<span class="cp">${v}</span>`:''},a=cp(s.sc,s.sp),b=cp(s.ec,s.ep);
+ return `<div class="item sh" onclick="edit(${s.id})"><div class="shl"><div class="tl st"><i>▶</i>${dtp(s.start)}</div><div class="tl en"><i>■</i>${dtp(s.end)}</div>${a||b?`<div class="cc">${a}${b?' → '+b:''}</div>`:''}${e&&!alloc(s).ok?`<div class="nv">${t('nv')}</div>`:''}</div><div class="shr"><div class="kmv">${kmOf(s)}<small> km</small></div><div class="kv"><span>${t('drv')}</span><b>${hm(s.drive||0)}</b></div>${e?`<div class="kv"><span>${t('dur')}</span><b>${hm(dMin(s.start,s.end))}</b></div><div class="kv"><span>${t('pau')}</span><b>${hm(pauseOf(s).min)}</b><em>${s.pause!=null?t('paum'):t('paua')}</em></div>`:''}</div></div>`}
 function hist(){
   const done=S.shifts.filter(s=>s.end),km=done.reduce((n,s)=>n+kmOf(s),0),dr=done.reduce((n,s)=>n+(s.drive||0),0);
   let h=weekView()+`<div class="card"><div class="mut">${t('all')}</div><div class="row"><div><div class="big">${km}</div><div class="mut">km</div></div><div><div class="big">${hm(dr)}</div><div class="mut">${t('drv')}</div></div></div></div><div class="card"><div class="row"><button class="p" onclick="exp()">${t('exp')}</button><button onclick="$('#fi').click()">${t('imp')}</button></div>${natP()&&natP().SaveFile?`<button class="full" style="margin-top:8px" onclick="autoToggle()">${autoLbl()}</button>`:''}<div class="row" style="margin-top:10px"><button onclick="txtExp()">${t('cpt')}</button><button onclick="txtImp()">${t('ipt')}</button></div><div class="row" style="margin-top:10px"><button onclick="bkOpen()">☁ ${bkT('Відновити з сервера','Restaurar del servidor')}</button></div><div class="mut" id="bk-s" style="margin-top:8px">${bkText()}</div><input id="fi" type="file" accept=".json,application/json" hidden onchange="imp(this)"></div><h2>${t('shifts')}</h2><div class="card">`;
   const L2=[...S.shifts].sort((a,b)=>b.start.localeCompare(a.start));
-  h+=L2.length?L2.map((s,i)=>tripHdr(L2,i)+`<div class="item" onclick="edit(${s.id})"><div><b>${fdt(s.start)} → ${fdt(s.end)}</b><div class="mut">${esc(s.sc)} ${esc(s.sp)} → ${esc(s.ec)} ${esc(s.ep)}</div>${s.end&&!alloc(s).ok?`<div class="nv">${t('nv')}</div>`:''}</div><div style="text-align:right"><b>${kmOf(s)} km</b><div class="mut">${t('drv')} ${hm(s.drive||0)}${s.end?' · '+t('dur')+' '+hm(dMin(s.start,s.end))+' · '+t('pau')+' '+hm(pauseOf(s).min)+' ('+(s.pause!=null?t('paum'):t('paua'))+')':''}</div></div></div>`).join(''):`<div class="mut">${t('nodata')}</div>`;
+  h+=L2.length?L2.map((s,i)=>tripHdr(L2,i)+shRow(s)).join(''):`<div class="mut">${t('nodata')}</div>`;
   h+=`</div><button class="full" style="margin:0 0 12px" onclick="addShift()">${t('addm')}</button><button class="p full" onclick="repOpen(14)">${t('rep')}</button>`;
   return h}
 function edit(id){
