@@ -119,12 +119,13 @@ nav button.on{color:var(--acc);box-shadow:none}nav button.on .ic{filter:none}
 .wk{background:#1f3a68;border-left:4px solid #3b82f6;color:var(--ink)}
 nav button:nth-child(1).on{color:#60a5fa}nav button:nth-child(2).on{color:#ff9f1c}nav button:nth-child(3).on{color:#34d27b}nav button:nth-child(4).on{color:#c084fc}nav button:nth-child(5).on{color:#22d3ee}
 nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child(2).on{box-shadow:inset 0 3px 0 #ff9f1c}nav button:nth-child(3).on{box-shadow:inset 0 3px 0 #34d27b}nav button:nth-child(4).on{box-shadow:inset 0 3px 0 #c084fc}nav button:nth-child(5).on{box-shadow:inset 0 3px 0 #22d3ee}
+.ib{list-style:none;display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;color:var(--warn);font-size:20px;font-weight:700;cursor:pointer}summary.ib::-webkit-details-marker{display:none}details[open]>.ib{margin-bottom:6px;background:var(--accbg)}
 .x10{color:#ffb454;font-size:.6em;font-weight:600;white-space:nowrap}.ex-n{color:#ffb454}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b42</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b43</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -286,7 +287,7 @@ function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w
  ln=(lb,m,ok,s,ex)=>`<div class="mut ${ok?'':'badc'}">${ok?'▸':'✗'} ${lb} <b>${hm(m)}</b> · ${ok?t('plS')+' '+fdt(s):t('plX')}${ok&&ex?' ⚠ '+ex:''}</div>`;
  const sa=wd&&wd<ls?wd:ls;let h=`<div class="mut" style="margin-top:6px"><b>${t('pl0')}</b></div>`+ln(t('plA'),need,sa>=now,sa);
  if(big){h+=ln(t('plB'),need,addMin(now,2700)<=ls,ls);const c=540+d.D,lc=addMin(endL,-c);h+=ln(t('plC'),c,lc>=now,lc,t('plQ'))}
- return h}
+ return `<details style="margin-top:6px"><summary class="ib">ⓘ</summary>${h}</details>`}
 Object.assign(L.uk,{ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
 Object.assign(L.es,{ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
 function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
