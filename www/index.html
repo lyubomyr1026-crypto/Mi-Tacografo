@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b44</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b45</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -169,8 +169,8 @@ const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v
 function autoSave(){try{if(!lsg(AU))return;clearTimeout(auT);auT=setTimeout(()=>{const P=natP();if(!P||!P.SaveFile)return;P.SaveFile.write({uri:lsg(AU),data:JSON.stringify(S,null,1)}).then(()=>lss(AU+'.t',nowS())).catch(()=>{})},2500)}catch(e){}}
 function autoLbl(){const u=lsg(AU),tm=lsg(AU+'.t');return t('aut')+': '+(u?t('autOn')+(tm?' · '+tm.slice(5,16).replace('T',' '):''):t('autOff'))}
 function autoToggle(){const P=natP();if(!P||!P.SaveFile)return;
- if(lsg(AU)){if(confirm(t('autQ'))){lss(AU,null);lss(AU+'.t',null)}render();return}
- P.SaveFile.pick({filename:'mi-tacografo-auto.json'}).then(r=>{lss(AU,r.uri);return P.SaveFile.write({uri:r.uri,data:JSON.stringify(S,null,1)}).then(()=>lss(AU+'.t',nowS()))}).then(()=>render()).catch(e=>{const m=String((e&&e.message)||e);if(!/cancel/i.test(m))alert(m)})}
+ if(lsg(AU)){ask(t('autQ'),()=>{lss(AU,null);lss(AU+'.t',null);render()});return}
+ P.SaveFile.pick({filename:'mi-tacografo-auto.json'}).then(r=>{lss(AU,r.uri);return P.SaveFile.write({uri:r.uri,data:JSON.stringify(S,null,1)}).then(()=>lss(AU+'.t',nowS()))}).then(()=>render()).catch(e=>{const m=String((e&&e.message)||e);if(!/cancel/i.test(m))note(m)})}
 Object.assign(L.uk,{tone:'Мелодія будильника',tn0:'Класичний дзвінок',tn1:'Довгий сигнал',tn2:'Мелодія',tn3:'Сирена',tn4:'Тривога'});
 Object.assign(L.es,{tone:'Melodía de la alarma',tn0:'Timbre clásico',tn1:'Pitido largo',tn2:'Melodía',tn3:'Sirena',tn4:'Alerta'});
 Object.assign(L.uk,{rpt:'Заробіток за період',rpd:'День початку (з … по … число)',rkm:'€ за км',rday:'Дієта, € за день',rtr2:'рейсів',rnot:'Входять рейси, розпочаті не раніше початку періоду і завершені не пізніше кінця. Дні рахуються від дати виїзду до дати повернення включно.'});
@@ -231,7 +231,7 @@ function range(a,b){let min=0,ok=true;const by={};
 const act=()=>S.shifts.find(s=>!s.end);
 function dayForm(k){const m=S.dd[k]!=null?S.dd[k]:range(k,k).min;return `<div class="card"><div class="mut">${t('ddt')}</div>${fld('d-d',t('ddd'),k,'date','onchange="loadDay()"')}<div class="row">${fld('d-h',t('h'),Math.floor(m/60),'number','inputmode="numeric" min="0"')}${fld('d-m',t('m'),m%60,'number','inputmode="numeric" min="0" max="59"')}</div><div class="mut">${t('ddn')}</div><div class="row" style="margin-top:8px"><button class="p" onclick="saveDay()">${t('save')}</button><button onclick="clrDay()">${t('auto')}</button></div></div>`}
 function loadDay(){const k=v('d-d');if(!k)return;const m=S.dd[k]!=null?S.dd[k]:range(k,k).min;$('#d-h').value=Math.floor(m/60);$('#d-m').value=m%60}
-function saveDay(){const k=v('d-d');if(!k)return alert(t('e'));S.dd[k]=Math.max(0,(parseInt(v('d-h'),10)||0)*60+(parseInt(v('d-m'),10)||0));save();render()}
+function saveDay(){const k=v('d-d');if(!k)return note(t('e'));S.dd[k]=Math.max(0,(parseInt(v('d-h'),10)||0)*60+(parseInt(v('d-m'),10)||0));save();render()}
 function clrDay(){const k=v('d-d');if(!k)return;delete S.dd[k];save();render()}
 function groups(){const L2=S.shifts.slice().sort((a,b)=>a.start.localeCompare(b.start)),G=[];for(const s of L2){const g=G[G.length-1],l=g&&g[g.length-1];if(g&&l.end&&dMin(l.end,s.start)<540)g.push(s);else G.push([s])}return G}
 function curPeriod(){const G=groups(),g=G[G.length-1];if(!g)return{min:0,start:null};const l=g[g.length-1];if(l.end&&dMin(l.end,nowS())>=540)return{min:0,start:null};return{min:g.reduce((n,s)=>n+(s.drive||0),0),start:g[0].start}}
@@ -281,13 +281,13 @@ function wkCard(){const w=wkInfo();if(!w)return `<div class="card"><div class="m
  return `<div class="card"><div class="mut">${t('wkd')}</div><div class="big">${fdt(w.dl)}</div><div class="mut ${c}">${w.rem<=0?t('wko')+' '+hm(-w.rem):t('wkl')+' '+hm(w.rem)}</div><div class="mut" style="margin-top:6px">${t('wki')}</div></div>`}
 const TXS='width:100%;height:170px;font-size:12px;margin:8px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px';
 function txtExp(){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('cpt')}</h2><div class="mut">${t('cpn')}</div><textarea id="tx" readonly style="${TXS}"></textarea><div class="row"><button class="p" onclick="txCopy()">${t('cpb')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;$('#tx').value=JSON.stringify(S);dg.showModal()}
-function txCopy(){const x=$('#tx');x.removeAttribute('readonly');x.focus();x.select();x.setSelectionRange(0,x.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.setAttribute('readonly','');if(ok)alert(t('cpd'));else if(navigator.clipboard)navigator.clipboard.writeText(x.value).then(()=>alert(t('cpd')),()=>alert(t('cpf')));else alert(t('cpf'))}
+function txCopy(){const x=$('#tx');x.removeAttribute('readonly');x.focus();x.select();x.setSelectionRange(0,x.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.setAttribute('readonly','');if(ok)note(t('cpd'));else if(navigator.clipboard)navigator.clipboard.writeText(x.value).then(()=>note(t('cpd')),()=>note(t('cpf')));else note(t('cpf'))}
 function txtImp(){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('ipt')}</h2><div class="mut">${t('ipn')}</div><textarea id="tx" style="${TXS}"></textarea><div class="row"><button class="p" onclick="txDo()">${t('imp')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
-function txDo(){try{const o=JSON.parse($('#tx').value);if(!o||!Array.isArray(o.shifts))throw 0;if(!confirm(t('impq')))return;try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}S=norm(o);save();$('#dg').close();render()}catch(e){alert(t('impe'))}}
+function txDo(){try{const o=JSON.parse($('#tx').value);if(!o||!Array.isArray(o.shifts))throw 0;return ask(t('impq'),()=>{try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}S=norm(o);save();$('#dg').close();render()});}catch(e){note(t('impe'))}}
 let expD='',expN='';
 function expMenu(data,nm){expD=data;expN=nm;const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('exp')}</h2><div class="row"><button class="p" onclick="txCopy()">${t('cpb')}</button>${navigator.share?`<button onclick="expShare()">${t('exps')}</button>`:''}</div><div id="ex-m" class="mut" style="margin-top:8px;font-weight:700"></div><div class="mut" style="margin-top:10px">${t('cpn')}</div><textarea id="tx" readonly style="${TXS}"></textarea><div class="row"><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;$('#tx').value=data;dg.showModal()}
 function expFile(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(expD);a.download=expN;document.body.appendChild(a);a.click();a.remove();const m=$('#ex-m');if(m)m.textContent=t('expn')+' '+expN}
-function expShare(){try{const f=new File([expD],expN,{type:'application/json'}),o=navigator.canShare&&navigator.canShare({files:[f]})?{files:[f],title:expN}:{title:expN,text:expD};navigator.share(o).catch(()=>{})}catch(e){alert(String(e))}}
+function expShare(){try{const f=new File([expD],expN,{type:'application/json'}),o=navigator.canShare&&navigator.canShare({files:[f]})?{files:[f],title:expN}:{title:expN,text:expD};navigator.share(o).catch(()=>{})}catch(e){note(String(e))}}
 Object.assign(L.uk,{pl0:'Варіанти компенсації:',plA:'Одна пауза ≥',plB:'Спершу тижневий 45:00, потім пауза ≥',plC:'Додатковий відпочинок понад потрібні тижневі ≥',plS:'початок до',plX:'вже не встигаєш',plQ:'програма сама визначає, чи потрібен він як тижневий'});
 Object.assign(L.es,{pl0:'Opciones de compensación:',plA:'Un solo descanso ≥',plB:'Primero semanal 45:00 y luego descanso ≥',plC:'Descanso extra sobre los semanales necesarios ≥',plS:'inicio antes de',plX:'ya no llegas',plQ:'el programa decide si hace falta como semanal'});
 function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w.resting?w.dl:null,big=d.D>=900,need=big?2700+d.D:540+d.D,ls=addMin(endL,-need),
@@ -347,8 +347,8 @@ function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.
  <div class="row" style="margin-top:8px"><button type="button" style="${isK?A:''}" onclick="setRp('mode','km')">${t('rkm')}</button><button type="button" style="${isK?'':A}" onclick="setRp('mode','day')">${t('rday')}</button></div>
  <div class="big" style="margin-top:10px">${sum.toFixed(2)} €</div><div class="mut">${inn.length} ${t('rtr2')} · ${km} km · ${dd} ${t('days')}</div>
  ${inn.map(x=>`<div class="mut">${fdt(x.start)} → ${fdt(x.end)} · ${kmT(x)} km · ${dys(x)} ${t('days')}</div>`).join('')}<div class="mut" style="margin-top:6px">${t('rnot')}</div></div>`}
-function addExp(){const d=v('xd')||nowS().slice(0,10),a=parseFloat(String(v('xa')).replace(',','.'));if(!(a>0))return alert(t('e'));S.exp.push({id:Date.now(),date:d,desc:v('xt'),amt:a});save();render()}
-function delExp(id){if(confirm(t('delq'))){S.exp=S.exp.filter(x=>x.id!==id);save();render()}}
+function addExp(){const d=v('xd')||nowS().slice(0,10),a=parseFloat(String(v('xa')).replace(',','.'));if(!(a>0))return note(t('e'));S.exp.push({id:Date.now(),date:d,desc:v('xt'),amt:a});save();render()}
+function delExp(id){ask(t('delq'),()=>{S.exp=S.exp.filter(x=>x.id!==id);save();render()});}
 function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dm=k=>k.slice(8)+'.'+k.slice(5,7),
   dys=x=>Math.round((new Date(dk(x.end))-new Date(dk(x.start)))/864e5)+1,kmT=x=>tripShifts(x).reduce((s,y)=>s+kmOf(y),0),km=inn.reduce((n,x)=>n+kmT(x),0),dd=inn.reduce((n,x)=>n+dys(x),0),isK=r.mode==='km',work=(isK?km:dd)*(isK?r.rk:r.rd),A='background:var(--accbg);border-color:var(--acc)',
   ex=S.exp.filter(x=>x.date>=P.a&&x.date<=P.b).sort((a,b)=>b.date.localeCompare(a.date)),exT=ex.reduce((n,x)=>n+x.amt,0),nom=+r.nom||0,total=nom+work+exT;
@@ -507,13 +507,13 @@ function endForm(a){return `<div class="card"><h2 style="margin-top:0">${t('end'
 function chkSplit(){const a=act(),e=$('#sp');if(a&&e)e.hidden=dk(v('f-dt'))===dk(a.start)}
 function doStart(){
   const s=v('f-dt'),k=parseInt(v('f-km'),10);
-  if(!s||isNaN(k)||k<0)return alert(t('e'));
+  if(!s||isNaN(k)||k<0)return note(t('e'));
   const tr=actTrip();
   S.shifts.push({id:Date.now(),start:s,startKm:k,sc:v('f-c'),sp:v('f-p'),end:null,endKm:null,drive:0,split:null,ec:'',ep:'',tripId:tr?tr.id:null});
   save();render()}
 function doEnd(){
   const a=act(),e=v('f-dt'),k=parseInt(v('f-km'),10),d=(parseInt(v('f-h'),10)||0)*60+(parseInt(v('f-mi'),10)||0);
-  if(!e||isNaN(k)||k<a.startKm||e<=a.start)return alert(t('e'));
+  if(!e||isNaN(k)||k<a.startKm||e<=a.start)return note(t('e'));
   const sp=v('f-sp');
   Object.assign(a,{end:e,endKm:k,drive:d,split:sp===''?null:parseInt(sp,10),ec:v('f-c'),ep:v('f-p')});if(S.dd[dk(a.start)]!=null&&dk(e)===dk(a.start))S.dd[dk(a.start)]=d;
   save();render()}
@@ -530,7 +530,7 @@ function tripShifts(x){return S.shifts.filter(s=>s.start>=x.start&&(!x.end||s.st
 function pz(x){if(!x.end)return '';const n=S.trips.filter(y=>y.start>x.start).sort((a,b)=>a.start.localeCompare(b.start))[0];return ' · '+t('rtr')+': '+hm(n?dMin(x.end,n.start):dMin(x.end,nowS()))+(n?'':'…')}
 function tripEnd(){const x=actTrip();if(x){x.end=nowS();save();render()}}
 function tripNew(){tripEnd();S.trips.push({id:Date.now(),start:nowS(),end:null});save();render()}
-function delTrip(id){if(confirm(t('delq'))){S.trips=S.trips.filter(x=>x.id!==id);S.shifts.forEach(s=>{if(s.tripId===id)s.tripId=null});save();render()}}
+function delTrip(id){ask(t('delq'),()=>{S.trips=S.trips.filter(x=>x.id!==id);S.shifts.forEach(s=>{if(s.tripId===id)s.tripId=null});save();render()});}
 
 function pLoc(s,n){const c=s.ec||(n&&n.sc)||'',r=s.ec?(s.ep||''):(n&&n.sp)||'';return [c,r].filter(Boolean).join('-')}
 function autoRests(){const L2=S.shifts.filter(s=>s.end).sort((a,b)=>b.start.localeCompare(a.start));
@@ -552,16 +552,18 @@ function rest(){
   h+=L2.length?L2.map(r=>{const m=dMin(r.start,r.end);return `<div class="item" onclick="editRest(${r.id})"><div><b>${fdt(r.start)} → ${fdt(r.end)}</b><div class="mut">${m>=180?`<span class="tag">${t('r3')}</span>`:t('rf')}</div></div><b>${hm(m)}</b></div>`}).join(''):`<div class="mut">${t('nodata')}</div>`;
   return h+'</div>'}
 function rest(){return autoRests()}
-function addPause3(){const e=v('p3');if(!e)return alert(t('e'));S.rests.push({id:Date.now(),start:addMin(e,-180),end:e});save();render()}
+function addPause3(){const e=v('p3');if(!e)return note(t('e'));S.rests.push({id:Date.now(),start:addMin(e,-180),end:e});save();render()}
 function pause3Card(){const L2=S.rests.filter(r=>dMin(r.start,r.end)>=180).sort((a,b)=>b.start.localeCompare(a.start));
  return `<div class="card"><h2 style="margin-top:0">${t('p3t')}</h2><div class="mut">${t('p3n')}</div>${fld('p3',t('p3e'),nowS(),'datetime-local')}<button class="p full" onclick="addPause3()">${t('p3b')}</button>${L2.map(r=>`<div class="item" onclick="delRest(${r.id})"><b>${fdt(r.start)} → ${fdt(r.end)}</b><span class="mut">${hm(dMin(r.start,r.end))}</span></div>`).join('')}</div>`}
 function rest(){return pause3Card()+autoRests()}
-function addRest(){const a=v('r-a'),b=v('r-b');if(!a||!b||b<=a)return alert(t('e'));S.rests.push({id:Date.now(),start:a,end:b});save();render()}
-function delRest(id){if(confirm(t('delq'))){S.rests=S.rests.filter(r=>r.id!==id);save();render()}}
+function addRest(){const a=v('r-a'),b=v('r-b');if(!a||!b||b<=a)return note(t('e'));S.rests.push({id:Date.now(),start:a,end:b});save();render()}
+function delRest(id){ask(t('delq'),()=>{S.rests=S.rests.filter(r=>r.id!==id);save();render()});}
 
 function dtp(x){return x?`<span class="dd">${x.slice(8,10)}.${x.slice(5,7)}</span><span class="tt">${x.slice(11,16)}</span>`:`<span class="tt">…</span>`}
 function shRow(s){const e=!!s.end,cp=(c,p)=>{const v=(esc(c)+' '+esc(p)).trim();return v?`<span class="cp">${v}</span>`:''},a=cp(s.sc,s.sp),b=cp(s.ec,s.ep);
  return `<div class="item sh" onclick="edit(${s.id})"><div class="shl"><div class="tl st"><i>▶</i>${dtp(s.start)}</div><div class="tl en"><i>■</i>${dtp(s.end)}</div>${a||b?`<div class="cc">${a}${b?' → '+b:''}</div>`:''}${e&&!alloc(s).ok?`<div class="nv">${t('nv')}</div>`:''}</div><div class="shr"><div class="kmv">${kmOf(s)}<small> km</small></div><div class="kv"><span>${t('drv')}</span><b>${hm(s.drive||0)}</b></div>${e?`<div class="kv"><span>${t('dur')}</span><b>${hm(dMin(s.start,s.end))}</b></div><div class="kv"><span>${t('pau')}</span><b>${hm(pauseOf(s).min)}</b><em>${s.pause!=null?t('paum'):t('paua')}</em></div>`:''}</div></div>`}
+function note(m){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;border-radius:16px;padding:18px';d.innerHTML=`<div style="white-space:pre-wrap;margin-bottom:14px">${esc(String(m))}</div><button class="p full" type="button">OK</button>`;document.body.appendChild(d);const x=()=>{try{d.close()}catch(e){}d.remove()};d.querySelector('button').onclick=x;d.addEventListener('cancel',()=>d.remove());d.showModal()}
+function ask(m,yes){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;border-radius:16px;padding:18px';d.innerHTML=`<div style="white-space:pre-wrap;margin-bottom:14px">${esc(String(m))}</div><div class="row"><button type="button" data-n="1">${S.lang==='es'?'Cancelar':'Скасувати'}</button><button class="p" type="button" data-y="1">OK</button></div>`;document.body.appendChild(d);const x=()=>{try{d.close()}catch(e){}d.remove()};d.querySelector('[data-n]').onclick=x;d.querySelector('[data-y]').onclick=()=>{x();yes()};d.addEventListener('cancel',()=>d.remove());d.showModal()}
 function hist(){
   const done=S.shifts.filter(s=>s.end),km=done.reduce((n,s)=>n+kmOf(s),0),dr=done.reduce((n,s)=>n+(s.drive||0),0);
   let h=weekView()+`<div class="card"><div class="mut">${t('all')}</div><div class="row"><div><div class="big">${km}</div><div class="mut">km</div></div><div><div class="big">${hm(dr)}</div><div class="mut">${t('drv')}</div></div></div></div><div class="card"><div class="row"><button class="p" onclick="exp()">${t('exp')}</button><button onclick="$('#fi').click()">${t('imp')}</button></div>${natP()&&natP().SaveFile?`<button class="full" style="margin-top:8px" onclick="autoToggle()">${autoLbl()}</button>`:''}<div class="row" style="margin-top:10px"><button onclick="txtExp()">${t('cpt')}</button><button onclick="txtImp()">${t('ipt')}</button></div><div class="row" style="margin-top:10px"><button onclick="bkOpen()">☁ ${bkT('Відновити з сервера','Restaurar del servidor')}</button></div><div class="mut" id="bk-s" style="margin-top:8px">${bkText()}</div><input id="fi" type="file" accept=".json,application/json" hidden onchange="imp(this)"></div><h2>${t('shifts')}</h2><div class="card">`;
@@ -579,25 +581,25 @@ function edit(id){
   dg.showModal()}
 function saveEdit(id){
   const s=newS&&newS.id===id?newS:S.shifts.find(x=>x.id===id),st=v('e-s'),en=v('e-e'),k1=parseInt(v('e-k1'),10),k2=v('e-k2')===''?null:parseInt(v('e-k2'),10);
-  if(!st||isNaN(k1)||(en&&(en<=st||k2==null||k2<k1)))return alert(t('e'));
+  if(!st||isNaN(k1)||(en&&(en<=st||k2==null||k2<k1)))return note(t('e'));
   const sp=v('e-sp');
   Object.assign(s,{start:st,end:en||null,startKm:k1,endKm:en?k2:null,drive:(parseInt(v('e-h'),10)||0)*60+(parseInt(v('e-m'),10)||0),split:sp===''?null:parseInt(sp,10),pause:v('e-pa')===''?null:parseInt(v('e-pa'),10),sc:v('e-c1'),sp:v('e-p1'),ec:v('e-c2'),ep:v('e-p2')});if(newS&&newS.id===id){S.shifts.push(newS);newS=null}
   save();$('#dg').close();render()}
-function delShift(id){if(confirm(t('delq'))){S.shifts=S.shifts.filter(x=>x.id!==id);save();$('#dg').close();render()}}
+function delShift(id){ask(t('delq'),()=>{S.shifts=S.shifts.filter(x=>x.id!==id);save();$('#dg').close();render()});}
 
 function addShift(){newS={id:Date.now(),start:'',end:'',startKm:'',endKm:'',drive:0,split:null,pause:null,sc:'',sp:'',ec:'',ep:'',tripId:null};edit(newS.id)}
 function pair(id,a,b,fn,del){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('ed')}</h2>${fld(id+'a',t('tfrom'),a,'datetime-local')}${fld(id+'b',t('tto'),b||'','datetime-local')}<div class="row" style="margin-top:12px"><button class="p" onclick="${fn}">${t('save')}</button><button onclick="$('#dg').close()">${t('cancel')}</button><button class="d" onclick="${del}">${t('del')}</button></div>`;dg.showModal()}
 function editTrip(id){const x=S.trips.find(r=>r.id===id);pair('t',x.start,x.end,`saveTrip(${id})`,`delTrip(${id});$('#dg').close()`)}
-function saveTrip(id){const x=S.trips.find(r=>r.id===id),a=v('ta'),b=v('tb');if(!a||(b&&b<=a))return alert(t('e'));x.start=a;x.end=b||null;save();$('#dg').close();render()}
+function saveTrip(id){const x=S.trips.find(r=>r.id===id),a=v('ta'),b=v('tb');if(!a||(b&&b<=a))return note(t('e'));x.start=a;x.end=b||null;save();$('#dg').close();render()}
 function editRest(id){const x=S.rests.find(r=>r.id===id);pair('r',x.start,x.end,`saveRest(${id})`,`delRest(${id});$('#dg').close()`)}
-function saveRest(id){const x=S.rests.find(r=>r.id===id),a=v('ra'),b=v('rb');if(!a||!b||b<=a)return alert(t('e'));x.start=a;x.end=b;save();$('#dg').close();render()}
+function saveRest(id){const x=S.rests.find(r=>r.id===id),a=v('ra'),b=v('rb');if(!a||!b||b<=a)return note(t('e'));x.start=a;x.end=b;save();$('#dg').close();render()}
 function editAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),dg=$('#dg'),f=(id,m)=>`<div class="row">${fld(id+'h',t('h'),Math.floor(m/60),'number','min="0"')}${fld(id+'m',t('m'),m%60,'number','min="0" max="59"')}</div>`,dm=k=>k.slice(8)+'.'+k.slice(5,7);
  dg.innerHTML=`<h2 style="margin-top:0">${t('adj')}</h2><div class="mut">${t('adjt')}</div><h2>${t('pw')} (${dm(pw)})</h2>${f('a1',S.adj[pw]||0)}<h2>${t('cw')} (${dm(ws)})</h2>${f('a2',S.adj[ws]||0)}${fld('a3',t('adjx'),S.adjExt[ws]||0,'number','min="0" max="2"')}${fld('a4',t('adjr'),S.adjRed||0,'number','min="0" max="3"')}${fld('a5',t('wklast'),S.lastWk||'','datetime-local')}<div class="row" style="margin-top:12px"><button class="p" onclick="saveAdj()">${t('save')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
 function saveAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),g=id=>Math.max(0,(parseInt(v(id+'h'),10)||0)*60+(parseInt(v(id+'m'),10)||0));
  S.adj[pw]=g('a1');S.adj[ws]=g('a2');S.adjExt[ws]=Math.min(2,Math.max(0,parseInt(v('a3'),10)||0));S.adjRed=Math.min(3,Math.max(0,parseInt(v('a4'),10)||0));S.lastWk=v('a5');save();$('#dg').close();render()}
 function exp(){
   const nm='mi-tacografo-'+nowS().slice(0,10)+'.json';
-  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){const C=window.Capacitor,P=C.Plugins||{},dt=JSON.stringify(S,null,1),fail=e=>{const em=String((e&&e.message)||e);if(!/cancel/i.test(em))alert(em)};
+  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){const C=window.Capacitor,P=C.Plugins||{},dt=JSON.stringify(S,null,1),fail=e=>{const em=String((e&&e.message)||e);if(!/cancel/i.test(em))note(em)};
    if(P.SaveFile){P.SaveFile.save({filename:nm,data:dt}).catch(fail);return}
    const FS=P.Filesystem||C.registerPlugin('Filesystem'),SH=P.Share||C.registerPlugin('Share');
    FS.writeFile({path:nm,data:dt,directory:'CACHE',encoding:'utf8'}).then(r=>SH.share({title:nm,url:r.uri,dialogTitle:nm})).catch(fail);return}
@@ -607,14 +609,14 @@ function exp(){
    return d.save({filename:nm,data}).catch(e=>{if(e&&e.code==='declined')return;expAlt(data,nm)})}).catch(()=>expAlt(data,nm))}
 function expAlt(data,nm){try{const f=new File([data],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:nm}).catch(()=>{});return}}catch(e){}
  try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  alert(S.lang==='es'?'Se ha intentado guardar '+nm+' en Descargas. Si no aparece, usa el botón de copiar texto.':'Спробував зберегти '+nm+' у Завантаження. Якщо файлу там немає, скористайся кнопкою копіювання тексту.')}
- catch(e){alert(S.lang==='es'?'No se pudo guardar el archivo. Usa el botón de copiar texto.':'Не вдалося зберегти файл. Скористайся кнопкою копіювання тексту.')}}
+  note(S.lang==='es'?'Se ha intentado guardar '+nm+' en Descargas. Si no aparece, usa el botón de copiar texto.':'Спробував зберегти '+nm+' у Завантаження. Якщо файлу там немає, скористайся кнопкою копіювання тексту.')}
+ catch(e){note(S.lang==='es'?'No se pudo guardar el archivo. Usa el botón de copiar texto.':'Не вдалося зберегти файл. Скористайся кнопкою копіювання тексту.')}}
 function imp(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.shifts))throw 0;
-    if(!confirm(t('impq')))return;
+    return ask(t('impq'),()=>{
     try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}
-    S=norm(o);S.lang=S.lang||'uk';save();render()}catch(e){alert(t('impe'))}};
+    S=norm(o);S.lang=S.lang||'uk';save();render()});}catch(e){note(t('impe'))}};
   r.readAsText(f);inp.value=''}
 function setLang(){S.lang=S.lang==='uk'?'es':'uk';save();render()}
 
