@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b46</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b48</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -559,9 +559,9 @@ function rest(){return pause3Card()+autoRests()}
 function addRest(){const a=v('r-a'),b=v('r-b');if(!a||!b||b<=a)return note(t('e'));S.rests.push({id:Date.now(),start:a,end:b});save();render()}
 function delRest(id){ask(t('delq'),()=>{S.rests=S.rests.filter(r=>r.id!==id);save();render()});}
 
-function dtp(x){return x?`<span class="dd">${x.slice(8,10)}.${x.slice(5,7)}</span><span class="tt">${x.slice(11,16)}</span>`:`<span class="tt">…</span>`}
+function dtp(x){return x?`<span class="dd">${x.slice(8,10)}/${x.slice(5,7)}</span><span class="tt">${x.slice(11,16)}</span>`:`<span class="tt">…</span>`}
 function shRow(s){const e=!!s.end,cp=(c,p)=>{const v=(esc(c)+' '+esc(p)).trim();return v?`<span class="cp">${v}</span>`:''},a=cp(s.sc,s.sp),b=cp(s.ec,s.ep);
- return `<div class="item sh" onclick="edit(${s.id})"><div class="shl"><div class="tl st"><i>▶</i>${dtp(s.start)}</div><div class="tl en"><i>■</i>${dtp(s.end)}</div>${a||b?`<div class="cc">${a}${b?' → '+b:''}</div>`:''}${e&&!alloc(s).ok?`<div class="nv">${t('nv')}</div>`:''}</div><div class="shr"><div class="kmv">${kmOf(s)}<small> km</small></div><div class="kv"><span>${t('drv')}</span><b>${hm(s.drive||0)}</b></div>${e?`<div class="kv"><span>${t('dur')}</span><b>${hm(dMin(s.start,s.end))}</b></div><div class="kv"><span>${t('pau')}</span><b>${hm(pauseOf(s).min)}</b><em>${s.pause!=null?t('paum'):t('paua')}</em></div>`:''}</div></div>`}
+ return `<div class="item sh" onclick="edit(${s.id})"><div class="shl"><div class="tl st"><i>▶</i>${dtp(s.start)}</div><div class="tl en"><i>■</i>${dtp(s.end)}</div>${a||b?`<div class="cc">${a}${b?' → '+b:''}</div>`:''}${e&&!alloc(s).ok?`<div class="nv">${t('nv')}</div>`:''}</div><div class="shr"><div class="kmv">${kmOf(s)}<small> km</small></div><div class="kv"><span>${t('drv')}</span><b>${hm(s.drive||0)}</b></div>${e?`<div class="kv"><span>${t('dur')}</span><b>${hm(dMin(s.start,s.end))}</b></div><div class="kv"><span>${t('pau')}</span><b>${hm(pauseOf(s).min)}</b>${s.pause!=null?`<em>${t('paum')}</em>`:''}</div>`:''}</div></div>`}
 function note(m){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;border-radius:16px;padding:18px';d.innerHTML=`<div style="white-space:pre-wrap;margin-bottom:14px">${esc(String(m))}</div><button class="p full" type="button">OK</button>`;document.body.appendChild(d);const x=()=>{try{d.close()}catch(e){}d.remove()};d.querySelector('button').onclick=x;d.addEventListener('cancel',()=>d.remove());d.showModal()}
 function ask(m,yes){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;border-radius:16px;padding:18px';d.innerHTML=`<div style="white-space:pre-wrap;margin-bottom:14px">${esc(String(m))}</div><div class="row"><button type="button" data-n="1">${S.lang==='es'?'Cancelar':'Скасувати'}</button><button class="p" type="button" data-y="1">OK</button></div>`;document.body.appendChild(d);const x=()=>{try{d.close()}catch(e){}d.remove()};d.querySelector('[data-n]').onclick=x;d.querySelector('[data-y]').onclick=()=>{x();yes()};d.addEventListener('cancel',()=>d.remove());d.showModal()}
 function hist(){
