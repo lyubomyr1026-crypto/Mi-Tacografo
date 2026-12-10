@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b49</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b50</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -295,8 +295,8 @@ function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w
  const sa=wd&&wd<ls?wd:ls;let h=`<div class="mut" style="margin-top:6px"><b>${t('pl0')}</b></div>`+ln(t('plA'),need,sa>=now,sa);
  if(big){h+=ln(t('plB'),need,addMin(now,2700)<=ls,ls);const c=540+d.D,lc=addMin(endL,-c);h+=ln(t('plC'),c,lc>=now,lc,t('plQ'))}
  return `<details style="margin-top:6px"><summary class="ib">ⓘ</summary>${h}</details>`}
-Object.assign(L.uk,{ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
-Object.assign(L.es,{ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
+Object.assign(L.uk,{qtrip:'Рейс не розпочато. Почати рейс разом із цією зміною?',ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
+Object.assign(L.es,{qtrip:'No hay viaje iniciado. ¿Iniciar un viaje con este turno?',ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
 function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
  for(let k=1;k<P.seq.length;k++){const a=P.seq[k-1],b=P.seq[k];if(a.m<2700&&b.m<2700){const ca=lc(a),cb=lc(b);out.push({a,b,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}}return out}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'/'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
@@ -508,9 +508,10 @@ function chkSplit(){const a=act(),e=$('#sp');if(a&&e)e.hidden=dk(v('f-dt'))===dk
 function doStart(){
   const s=v('f-dt'),k=parseInt(v('f-km'),10);
   if(!s||isNaN(k)||k<0)return note(t('e'));
-  const tr=actTrip();
-  S.shifts.push({id:Date.now(),start:s,startKm:k,sc:v('f-c'),sp:v('f-p'),end:null,endKm:null,drive:0,split:null,ec:'',ep:'',tripId:tr?tr.id:null});
-  save();render()}
+  const tr=actTrip(),sh={id:Date.now(),start:s,startKm:k,sc:v('f-c'),sp:v('f-p'),end:null,endKm:null,drive:0,split:null,ec:'',ep:'',tripId:tr?tr.id:null};
+  S.shifts.push(sh);
+  save();render();
+  if(!tr)ask(t('qtrip'),()=>{const id=Date.now()+1;S.trips.push({id,start:s,end:null});sh.tripId=id;save();render()})}
 function doEnd(){
   const a=act(),e=v('f-dt'),k=parseInt(v('f-km'),10),d=(parseInt(v('f-h'),10)||0)*60+(parseInt(v('f-mi'),10)||0);
   if(!e||isNaN(k)||k<a.startKm||e<=a.start)return note(t('e'));
