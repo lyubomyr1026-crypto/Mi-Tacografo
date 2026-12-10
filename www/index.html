@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b48</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b49</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -212,7 +212,7 @@ const addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return 
 const mon=k=>addD(k,-((new Date(k+'T12:00').getDay()+6)%7));
 const dMin=(a,b)=>Math.round((new Date(b)-new Date(a))/60000);
 const hm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+':'+z(m%60)};
-const fdt=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+' '+s.slice(11,16):'…';
+const fdt=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+' '+s.slice(11,16):'…';
 const kmOf=s=>s.end&&s.endKm>=s.startKm?s.endKm-s.startKm:0;
 const v=id=>{const e=$('#'+id);return e?e.value:''};
 
@@ -267,7 +267,7 @@ function debts(){const P=weeklyPlan(),R=restList(),used=new Set(),out=[];
   if(c)used.add(c.id);out.push({r,D,w,dl,c,sp})}
  return out}
 function toggleWk(id){S.wkAs[id]=S.wkAs[id]?0:1;save();render()}
-function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'.'+k.slice(5,7),L2=debts().filter(d=>!d.c||d.dl>=addD(td,-28));let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
+function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'/'+k.slice(5,7),L2=debts().filter(d=>!d.c||d.dl>=addD(td,-28));let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
  if(!L2.length)h+=`<div class="big" style="font-size:22px">${t('cmpn')}</div>`;
  else h+=L2.map(d=>{const over=!d.c&&td>d.dl,days=Math.round((new Date(d.dl+'T12:00')-new Date(td+'T12:00'))/864e5);
   return `<div class="item" style="cursor:default"><div><b>${t('cmpd')} ${hm(d.D)}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`}).join('');
@@ -299,7 +299,7 @@ Object.assign(L.uk,{ex9:'або до 10:00 · подовжень лишилос�
 Object.assign(L.es,{ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
 function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
  for(let k=1;k<P.seq.length;k++){const a=P.seq[k-1],b=P.seq[k];if(a.m<2700&&b.m<2700){const ca=lc(a),cb=lc(b);out.push({a,b,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}}return out}
-function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'.'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
+function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'/'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
  const row=d=>{const over=!d.c&&td>d.dl,days=Math.round((new Date(d.dl+'T12:00')-new Date(td+'T12:00'))/864e5);
   return `<div class="item" style="cursor:default"><div><b>${t('cmpd')} ${hm(d.D)}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(d.D>=900?2700+d.D:540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.c||over?'':plan(d)}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`};
  let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
@@ -323,7 +323,7 @@ function lastEnd(){return S.shifts.filter(x=>x.end).sort((a,b)=>b.end.localeComp
 let manAl='';
 function leaveCard(){if(act())return '';const s=lastEnd();if(!s)return '';
  const row=h=>{const dep=depAt(s,h),on=S.alarmH===h&&S.alarm===dep,ov=S.depFor===s.end&&S.dep[h],pm=dMin(s.end,dep),hh=dep.slice(11,13),mm=dep.slice(14,16),lbl=ov?hm(pm):h+' '+t('hrs'),bad=pm<540?';color:#ef4444':'';
-  return `<div class="item" style="cursor:default"><div><b style="${bad}">${t('pz')} ${lbl}</b><div class="big" style="font-size:24px">${t('dep')} <input type="hidden" id="dp${h}" value=""><input type="hidden" id="dp${h}-d" value=""><input type="hidden" id="dp${h}-h" value="${hh}"><input type="hidden" id="dp${h}-m" value="${mm}"><button type="button" id="dp${h}-b" onclick="openTime('dp${h}')" style="font-size:24px;font-weight:700;min-height:44px;padding:2px 12px">${dep.slice(0,10)===nowS().slice(0,10)?hh+':'+mm:dep.slice(8,10)+'.'+dep.slice(5,7)+' '+hh+':'+mm}</button>${ov?`<button type="button" onclick="depReset(${h})" style="min-height:44px;margin-left:6px">↺</button>`:''}</div></div><div style="align-self:center"><button type="button" onclick="setAlarm(${h})">⏰ ${on?t('alrc'):t('alrs')}</button></div></div>`};
+  return `<div class="item" style="cursor:default"><div><b style="${bad}">${t('pz')} ${lbl}</b><div class="big" style="font-size:24px">${t('dep')} <input type="hidden" id="dp${h}" value=""><input type="hidden" id="dp${h}-d" value=""><input type="hidden" id="dp${h}-h" value="${hh}"><input type="hidden" id="dp${h}-m" value="${mm}"><button type="button" id="dp${h}-b" onclick="openTime('dp${h}')" style="font-size:24px;font-weight:700;min-height:44px;padding:2px 12px">${dep.slice(0,10)===nowS().slice(0,10)?hh+':'+mm:dep.slice(8,10)+'/'+dep.slice(5,7)+' '+hh+':'+mm}</button>${ov?`<button type="button" onclick="depReset(${h})" style="min-height:44px;margin-left:6px">↺</button>`:''}</div></div><div style="align-self:center"><button type="button" onclick="setAlarm(${h})">⏰ ${on?t('alrc'):t('alrs')}</button></div></div>`};
  return `<div class="card"><div class="mut">${t('leave')} · ${t('lend')} ${fdt(s.end)}</div>${row(9)}${row(11)}${toneRow()}</div>`}
 function depAt(s,h){const ov=S.depFor===s.end&&S.dep[h];if(!ov)return addMin(s.end,h*60);const d=new Date(s.end);d.setHours(+ov.slice(0,2),+ov.slice(3,5),0,0);if(d<=new Date(s.end))d.setDate(d.getDate()+1);return loc(d)}
 function depSet(h){const s=lastEnd();if(!s)return;const hh=v('dp'+h+'-h'),mm=v('dp'+h+'-m');if(hh===''||mm==='')return;if(S.depFor!==s.end){S.dep={};S.depFor=s.end}S.dep[h]=hh+':'+mm;if(S.alarmH===h)S.alarm=depAt(s,h);save();render()}
@@ -340,7 +340,7 @@ let rpOff=0;
 function repPeriod(){const d=Math.min(28,Math.max(1,+S.rp.d||20)),n=new Date(),m=n.getMonth()-(n.getDate()<d?1:0)+rpOff;return{a:loc(new Date(n.getFullYear(),m,d)).slice(0,10),b:loc(new Date(n.getFullYear(),m+1,d)).slice(0,10)}}
 function setRp(k,v){S.rp[k]=k==='mode'?v:(parseFloat(String(v).replace(',','.'))||0);save();render()}
 function rpGo(n){rpOff+=n;render()}
-function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dm=k=>k.slice(8)+'.'+k.slice(5,7),
+function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dm=k=>k.slice(8)+'/'+k.slice(5,7),
   dys=x=>Math.round((new Date(dk(x.end))-new Date(dk(x.start)))/864e5)+1,kmT=x=>tripShifts(x).reduce((s,y)=>s+kmOf(y),0),km=inn.reduce((n,x)=>n+kmT(x),0),dd=inn.reduce((n,x)=>n+dys(x),0),isK=r.mode==='km',sum=(isK?km:dd)*(isK?r.rk:r.rd),A='background:var(--accbg);border-color:var(--acc)';
  return `<div class="card"><div class="mut">${t('rpt')}</div><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center;margin-top:6px"><button type="button" onclick="rpGo(-1)" style="flex:0 0 56px">‹</button><div style="flex:1;text-align:center"><b>${dm(P.a)} – ${dm(P.b)}</b></div><button type="button" onclick="rpGo(1)" style="flex:0 0 56px">›</button></div>
  <div class="row" style="margin-top:8px"><div><label>${t('rpd')}</label><input type="number" inputmode="numeric" value="${r.d}" min="1" max="28" onchange="setRp('d',this.value)"></div><div><label>${isK?t('rkm'):t('rday')}</label><input type="number" inputmode="decimal" step="0.01" value="${isK?r.rk:r.rd}" onchange="setRp('${isK?'rk':'rd'}',this.value)"></div></div>
@@ -349,7 +349,7 @@ function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.
  ${inn.map(x=>`<div class="mut">${fdt(x.start)} → ${fdt(x.end)} · ${kmT(x)} km · ${dys(x)} ${t('days')}</div>`).join('')}<div class="mut" style="margin-top:6px">${t('rnot')}</div></div>`}
 function addExp(){const d=v('xd')||nowS().slice(0,10),a=parseFloat(String(v('xa')).replace(',','.'));if(!(a>0))return note(t('e'));S.exp.push({id:Date.now(),date:d,desc:v('xt'),amt:a});save();render()}
 function delExp(id){ask(t('delq'),()=>{S.exp=S.exp.filter(x=>x.id!==id);save();render()});}
-function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dm=k=>k.slice(8)+'.'+k.slice(5,7),
+function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dm=k=>k.slice(8)+'/'+k.slice(5,7),
   dys=x=>Math.round((new Date(dk(x.end))-new Date(dk(x.start)))/864e5)+1,kmT=x=>tripShifts(x).reduce((s,y)=>s+kmOf(y),0),km=inn.reduce((n,x)=>n+kmT(x),0),dd=inn.reduce((n,x)=>n+dys(x),0),isK=r.mode==='km',work=(isK?km:dd)*(isK?r.rk:r.rd),A='background:var(--accbg);border-color:var(--acc)',
   ex=S.exp.filter(x=>x.date>=P.a&&x.date<=P.b).sort((a,b)=>b.date.localeCompare(a.date)),exT=ex.reduce((n,x)=>n+x.amt,0),nom=+r.nom||0,total=nom+work+exT;
  return `<div class="card"><div class="mut">${t('rpt')}</div><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center;margin-top:6px"><button type="button" onclick="rpGo(-1)" style="flex:0 0 56px">‹</button><div style="flex:1;text-align:center"><b>${dm(P.a)} – ${dm(P.b)}</b></div><button type="button" onclick="rpGo(1)" style="flex:0 0 56px">›</button></div>
@@ -367,7 +367,7 @@ function repCard(){const P=repPeriod(),r=S.rp,inn=S.trips.filter(x=>x.end&&dk(x.
 function pay(){return repCard()}
 function adjRow(){return `<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px;margin:10px 0"><button type="button" onclick="editAdj()" style="flex:1 1 0">${t('adj')}</button><button type="button" aria-label="?" onclick="adjHelp()" style="flex:0 0 48px;border-radius:50%;padding:0;font-weight:700">?</button></div>`}
 function adjHelp(){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('adj')}</h2><div>${t('adjh')}</div><button type="button" class="p full" onclick="$('#dg').close()">OK</button>`;dg.showModal()}
-function repCard(){const P=repPeriod(),r=S.rp,m=r.mode,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dmf=k=>k.slice(8)+'.'+k.slice(5,7),
+function repCard(){const P=repPeriod(),r=S.rp,m=r.mode,inn=S.trips.filter(x=>x.end&&dk(x.start)>=P.a&&dk(x.end)<=P.b).sort((a,b)=>a.start.localeCompare(b.start)),dmf=k=>k.slice(8)+'/'+k.slice(5,7),
   dys=x=>Math.round((new Date(dk(x.end))-new Date(dk(x.start)))/864e5)+1,kmT=x=>tripShifts(x).reduce((s,y)=>s+kmOf(y),0),km=inn.reduce((n,x)=>n+kmT(x),0),dd=inn.reduce((n,x)=>n+dys(x),0),wd=m==='km'?0:dd*r.rd,wk=m==='day'?0:km*r.rk,A='background:var(--accbg);border-color:var(--acc)',
   ex=S.exp.filter(x=>x.date>=P.a&&x.date<=P.b).sort((a,b)=>b.date.localeCompare(a.date)),exT=ex.reduce((n,x)=>n+x.amt,0),nom=+r.nom||0,total=nom+wd+wk+exT,
   rate=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="decimal" step="0.01" value="${r[k]}" onchange="setRp('${k}',this.value)"></div>`,
@@ -386,7 +386,7 @@ function repCard(){const P=repPeriod(),r=S.rp,m=r.mode,inn=S.trips.filter(x=>x.e
  ${inn.map(x=>`<div class="mut">${fdt(x.start)} → ${fdt(x.end)} · ${kmT(x)} km · ${dys(x)} ${t('days')}</div>`).join('')}<div class="mut" style="margin-top:6px">${t('rnot')}</div></div>`}
 let wvOff=-1;
 function wvGo(n){wvOff=Math.min(0,wvOff+n);render()}
-function weekView(){const td=nowS().slice(0,10),ws=addD(mon(td),wvOff*7),pw=addD(ws,-7),a=weekTot(ws),b=weekTot(pw),bi={min:a.min+b.min,ok:a.ok&&b.ok},f=k=>k.slice(8)+'.'+k.slice(5,7),we=addD(ws,6);
+function weekView(){const td=nowS().slice(0,10),ws=addD(mon(td),wvOff*7),pw=addD(ws,-7),a=weekTot(ws),b=weekTot(pw),bi={min:a.min+b.min,ok:a.ok&&b.ok},f=k=>k.slice(8)+'/'+k.slice(5,7),we=addD(ws,6);
  return `<div class="card"><div class="mut">${t('wv')}</div><div class="row" style="flex-wrap:nowrap;gap:6px;align-items:center;margin-top:6px"><button type="button" onclick="wvGo(-1)" style="flex:0 0 56px">‹</button><div style="flex:1;text-align:center"><b>${f(ws)} – ${f(we)}</b>${wvOff===0?' ('+t('wvn')+')':''}</div><button type="button" onclick="wvGo(1)" style="flex:0 0 56px">›</button></div></div>`+meter(t('week')+' '+f(ws)+' – '+f(we),a.min,56,a.ok)+meter(t('bi')+' '+f(pw)+' – '+f(we),bi.min,90,bi.ok)}
 function tripOf(s){return S.trips.find(x=>s.start>=x.start&&(!x.end||s.start<=x.end))}
 function tripHdr(L,i){const x=tripOf(L[i]);if(i&&x===tripOf(L[i-1]))return '';const km=x?tripShifts(x).reduce((n,s)=>n+kmOf(s),0):0;return `<div class="wk">${x?t('rtl')+' '+fdt(x.start)+' → '+fdt(x.end)+' · '+km+' km':t('offtrip')}</div>`}
@@ -539,7 +539,7 @@ function editPause(id){const s=S.shifts.find(x=>x.id===id),m=pauseOf(s).min,dg=$
  dg.innerHTML=`<h2 style="margin-top:0">${t('rst')}</h2><div class="mut">${t('ph')}</div><div class="row">${fld('p-h',t('hh'),Math.floor(m/60),'number','min="0"')}${fld('p-m',t('mm'),m%60,'number','min="0" max="59"')}</div><div class="row" style="margin-top:12px"><button class="p" onclick="savePause(${id})">${t('save')}</button><button onclick="clrPause(${id})">${t('autop')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
 function savePause(id){const s=S.shifts.find(x=>x.id===id);s.pause=Math.max(0,(parseInt(v('p-h'),10)||0)*60+(parseInt(v('p-m'),10)||0));save();$('#dg').close();render()}
 function clrPause(id){const s=S.shifts.find(x=>x.id===id);s.pause=null;save();$('#dg').close();render()}
-function wkLbl(w){const e=addD(w,6),f=k=>k.slice(8)+'.'+k.slice(5,7);return t('wk')+' '+f(w)+' – '+f(e)}
+function wkLbl(w){const e=addD(w,6),f=k=>k.slice(8)+'/'+k.slice(5,7);return t('wk')+' '+f(w)+' – '+f(e)}
 function autoRests(){const L2=S.shifts.filter(s=>s.end).sort((a,b)=>b.start.localeCompare(a.start));let last='',h='';
  for(const s of L2){const b=brkStat(s),n=S.shifts.filter(x=>x.start>s.start).sort((a,c)=>a.start.localeCompare(c.start))[0],w=mon(dk(s.end)),span=n&&mon(dk(n.start))!==w;
   if(w!==last){h+=`<div class="wk">${wkLbl(w)}</div>`;last=w}
@@ -593,7 +593,7 @@ function editTrip(id){const x=S.trips.find(r=>r.id===id);pair('t',x.start,x.end,
 function saveTrip(id){const x=S.trips.find(r=>r.id===id),a=v('ta'),b=v('tb');if(!a||(b&&b<=a))return note(t('e'));x.start=a;x.end=b||null;save();$('#dg').close();render()}
 function editRest(id){const x=S.rests.find(r=>r.id===id);pair('r',x.start,x.end,`saveRest(${id})`,`delRest(${id});$('#dg').close()`)}
 function saveRest(id){const x=S.rests.find(r=>r.id===id),a=v('ra'),b=v('rb');if(!a||!b||b<=a)return note(t('e'));x.start=a;x.end=b;save();$('#dg').close();render()}
-function editAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),dg=$('#dg'),f=(id,m)=>`<div class="row">${fld(id+'h',t('h'),Math.floor(m/60),'number','min="0"')}${fld(id+'m',t('m'),m%60,'number','min="0" max="59"')}</div>`,dm=k=>k.slice(8)+'.'+k.slice(5,7);
+function editAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),dg=$('#dg'),f=(id,m)=>`<div class="row">${fld(id+'h',t('h'),Math.floor(m/60),'number','min="0"')}${fld(id+'m',t('m'),m%60,'number','min="0" max="59"')}</div>`,dm=k=>k.slice(8)+'/'+k.slice(5,7);
  dg.innerHTML=`<h2 style="margin-top:0">${t('adj')}</h2><div class="mut">${t('adjt')}</div><h2>${t('pw')} (${dm(pw)})</h2>${f('a1',S.adj[pw]||0)}<h2>${t('cw')} (${dm(ws)})</h2>${f('a2',S.adj[ws]||0)}${fld('a3',t('adjx'),S.adjExt[ws]||0,'number','min="0" max="2"')}${fld('a4',t('adjr'),S.adjRed||0,'number','min="0" max="3"')}${fld('a5',t('wklast'),S.lastWk||'','datetime-local')}<div class="row" style="margin-top:12px"><button class="p" onclick="saveAdj()">${t('save')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
 function saveAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),g=id=>Math.max(0,(parseInt(v(id+'h'),10)||0)*60+(parseInt(v(id+'m'),10)||0));
  S.adj[pw]=g('a1');S.adj[ws]=g('a2');S.adjExt[ws]=Math.min(2,Math.max(0,parseInt(v('a3'),10)||0));S.adjRed=Math.min(3,Math.max(0,parseInt(v('a4'),10)||0));S.lastWk=v('a5');save();$('#dg').close();render()}
