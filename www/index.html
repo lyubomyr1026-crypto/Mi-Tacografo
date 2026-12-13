@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b53</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b54</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -301,8 +301,10 @@ function twoRed(){const W=restWeeks(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.
  return out}
 function needReg(){const W=restWeeks(),cw=mon(nowS().slice(0,10)),pw=addD(cw,-7),reg=w=>(W[w]||[]).some(r=>r.m>=2700);return !!W[pw]&&!reg(pw)&&!reg(cw)}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'/'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
+ const sure=new Set(Object.values(restWeeks()).map(a=>a.reduce((m,r)=>r.m>m.m?r:m).id));
  const row=d=>{const over=!d.c&&td>d.dl,days=Math.round((new Date(d.dl+'T12:00')-new Date(td+'T12:00'))/864e5);
-  return `<div class="item" style="cursor:default"><div><b>${t('cmpd')} ${hm(d.D)}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(d.D>=900?2700+d.D:540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.c||over?'':plan(d)}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`};
+  const mb=!d.c&&!sure.has(d.r.id);
+  return `<div class="item" style="cursor:default${mb?';border-left:4px solid #eab308;padding-left:10px':''}"><div><b${mb?' style="color:#eab308"':''}>${t('cmpd')} ${hm(d.D)}${mb?' · '+t('mbd'):''}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(d.D>=900?2700+d.D:540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.c||over?'':plan(d)}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`};
  let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
  h+=twoRed().filter(x=>x.b.en>=addD(td,-28)+'T00:00').map(x=>`<div class="mut ${x.home?'badc':'wnc'}" style="margin:6px 0">${x.unk?t('t2u'):x.home?t('t2h'):t('t2o')+' '+hm(x.need)} (${fdt(x.a.st)} ${x.ca||'?'}, ${fdt(x.b.st)} ${x.cb||'?'})</div>`).join('');
  if(needReg())h+=`<div class="mut wnc" style="margin:6px 0">${t('t2n')}</div>`;
