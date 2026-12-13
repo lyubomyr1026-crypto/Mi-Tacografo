@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b50</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b52</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -295,15 +295,19 @@ function plan(d){const now=nowS(),endL=addD(d.dl,1)+'T00:00',w=wkInfo(),wd=w&&!w
  const sa=wd&&wd<ls?wd:ls;let h=`<div class="mut" style="margin-top:6px"><b>${t('pl0')}</b></div>`+ln(t('plA'),need,sa>=now,sa);
  if(big){h+=ln(t('plB'),need,addMin(now,2700)<=ls,ls);const c=540+d.D,lc=addMin(endL,-c);h+=ln(t('plC'),c,lc>=now,lc,t('plQ'))}
  return `<details style="margin-top:6px"><summary class="ib">ⓘ</summary>${h}</details>`}
-Object.assign(L.uk,{qtrip:'Рейс не розпочато. Почати рейс разом із цією зміною?',ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль в Іспанії (країна перевізника): порушення',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
-Object.assign(L.es,{qtrip:'No hay viaje iniciado. ¿Iniciar un viaje con este turno?',ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos en España (país de establecimiento): infracción',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
-function twoRed(){const P=weeklyPlan(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()};
- for(let k=1;k<P.seq.length;k++){const a=P.seq[k-1],b=P.seq[k];if(a.m<2700&&b.m<2700){const ca=lc(a),cb=lc(b);out.push({a,b,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}}return out}
+Object.assign(L.uk,{t2n:'Минулий тиждень був без 45:00, тому цього тижня потрібна пауза ≥45:00 (в Іспанії обов’язково)',qtrip:'Рейс не розпочато. Почати рейс разом із цією зміною?',ex9:'або до 10:00 · подовжень лишилось:',ex0:'подовжень до 10 год немає',exn:'Подовження до 10 год у тижні',t2h:'⚠ Два скорочених тижневих поспіль, і принаймні один із них в Іспанії (країна перевізника): виняток для міжнародних перевезень не діє. Перевір країну місця паузи в змінах',t2o:'Два скорочених поспіль поза Іспанією: лише міжнародне перевезення, за 4 тижні мінімум 2 звичайних. Наступний тижневий ≥',t2u:'Два скорочених поспіль, країна відпочинку не вказана'});
+Object.assign(L.es,{t2n:'La semana pasada no hubo 45:00: esta semana hace falta un descanso ≥45:00 (obligatorio en España)',qtrip:'No hay viaje iniciado. ¿Iniciar un viaje con este turno?',ex9:'o hasta 10:00 · ampliaciones restantes:',ex0:'sin ampliaciones a 10 h',exn:'Ampliación a 10 h en la semana',t2h:'⚠ Dos semanales reducidos seguidos y al menos uno en España (país de establecimiento): no se aplica la excepción del transporte internacional. Revisa el país del descanso en los turnos',t2o:'Dos reducidos seguidos fuera de España: solo transporte internacional, mínimo 2 regulares en 4 semanas. Siguiente semanal ≥',t2u:'Dos reducidos seguidos, país del descanso sin indicar'});
+function restWeeks(){const W={};for(const r of weeklyPlan().R){const d1=dk(r.st),d2=dk(r.en),w=(S.wkAs[r.id]&&mon(d2)!==mon(d1))?mon(d2):mon(d1);(W[w]=W[w]||[]).push(r)}return W}
+function twoRed(){const W=restWeeks(),L=S.shifts.filter(x=>x.end).sort((a,b)=>a.start.localeCompare(b.start)),out=[],lc=r=>{const i=L.findIndex(x=>x.id===r.id),s=L[i],n=L[i+1];return((s&&s.ec)||(n&&n.sc)||'').toUpperCase()},reg=w=>(W[w]||[]).some(r=>r.m>=2700),cw=mon(nowS().slice(0,10)),first=Object.keys(W).sort()[0];
+ for(let w=first;w&&addD(w,7)<cw;w=addD(w,7)){const x=addD(w,7);if(reg(w)||reg(x)||!W[w]||!W[x])continue;const a=W[w][W[w].length-1],b=W[x][W[x].length-1],ca=lc(a),cb=lc(b);out.push({a,b,ca,cb,unk:!ca||!cb,home:ca==='E'||cb==='E',need:2700+(2700-a.m)+(2700-b.m)})}
+ return out}
+function needReg(){const W=restWeeks(),cw=mon(nowS().slice(0,10)),pw=addD(cw,-7),reg=w=>(W[w]||[]).some(r=>r.m>=2700);return !!W[pw]&&!reg(pw)&&!reg(cw)}
 function compCard(){const td=nowS().slice(0,10),dm=k=>k.slice(8)+'/'+k.slice(5,7),all=debts().filter(d=>!d.c||d.dl>=addD(td,-28)),op=all.filter(d=>!d.c),cl=all.filter(d=>d.c);
  const row=d=>{const over=!d.c&&td>d.dl,days=Math.round((new Date(d.dl+'T12:00')-new Date(td+'T12:00'))/864e5);
   return `<div class="item" style="cursor:default"><div><b>${t('cmpd')} ${hm(d.D)}</b><div class="mut">${t('cmpr')} ${fdt(d.r.st)} → ${fdt(d.r.en)} · ${hm(d.r.m)}</div><div class="mut">${t('cmpu')} ${dm(d.dl)}</div>${d.c?`<div class="mut okc">✓ ${t('cmpok')} ${fdt(d.c.st)} (${hm(d.c.m)})</div>`:`<div class="mut ${over?'badc':'wnc'}">${over?t('cmpo'):t('cmpn2')+' '+hm(d.D>=900?2700+d.D:540+d.D)+(days>=0?' · '+days+' '+t('days'):'')}</div>`}${d.c||over?'':plan(d)}${d.sp?`<div style="margin-top:6px"><button type="button" style="min-height:36px;padding:2px 10px" onclick="toggleWk(${d.r.id})">↔ ${t('wkas')} ${dm(d.w)}</button></div>`:''}</div></div>`};
  let h=`<div class="card"><div class="mut">${t('cmp')}</div>`;
- h+=twoRed().filter(x=>x.b.en>=addD(td,-28)+'T00:00').map(x=>`<div class="mut ${x.home?'badc':'wnc'}" style="margin:6px 0">${x.unk?t('t2u'):x.home?t('t2h'):t('t2o')+' '+hm(x.need)} (${fdt(x.a.st)}, ${fdt(x.b.st)})</div>`).join('');
+ h+=twoRed().filter(x=>x.b.en>=addD(td,-28)+'T00:00').map(x=>`<div class="mut ${x.home?'badc':'wnc'}" style="margin:6px 0">${x.unk?t('t2u'):x.home?t('t2h'):t('t2o')+' '+hm(x.need)} (${fdt(x.a.st)} ${x.ca||'?'}, ${fdt(x.b.st)} ${x.cb||'?'})</div>`).join('');
+ if(needReg())h+=`<div class="mut wnc" style="margin:6px 0">${t('t2n')}</div>`;
  h+=op.length?op.map(row).join(''):`<div class="big okc" style="font-size:24px">✓ ${t('cmpn')}</div>`;
  if(cl.length)h+=`<details style="margin-top:10px"><summary class="mut">${t('cmpc')} (${cl.length})</summary>${cl.map(row).join('')}</details>`;
  return h+'</div>'}
