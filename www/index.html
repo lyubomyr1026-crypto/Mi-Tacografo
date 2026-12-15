@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b56</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b57</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -236,7 +236,7 @@ function curPeriod(){const G=groups(),g=G[G.length-1];if(!g)return{min:0,start:n
 function liveForm(a){const m=a.drive||0;return `<div class="card"><div class="mut">${t('ddt')}</div><div class="row">${fld('d-h',t('hh'),Math.floor(m/60),'number','inputmode="numeric" min="0"')}${fld('d-m',t('mm'),m%60,'number','inputmode="numeric" min="0" max="59"')}</div><button class="p full" style="margin-top:8px" onclick="saveLive()">${t('save')}</button></div>`}
 function saveLive(){const a=act();if(!a)return;a.drive=Math.max(0,(parseInt(v('d-h'),10)||0)*60+(parseInt(v('d-m'),10)||0));save();render()}
 function redRests(){const L2=S.shifts.filter(s=>s.end).sort((a,b)=>a.start.localeCompare(b.start));let k=0,wk=false;
- for(const s of L2){const n=S.shifts.some(x=>x.start>s.start);if(!n&&s.pause==null)continue;const m=pauseOf(s).min;if(m>=1440){k=0;wk=true}else if(m>=540&&m<660&&!isSplit(s))k++}
+ for(const s of L2){const n=S.shifts.some(x=>x.start>s.start);if(!n&&s.pause==null)continue;const m=effP(s);if(m>=1440){k=0;wk=true}else if(m>=540&&m<660&&!isSplit(s))k++}
  return k+(wk?0:(S.adjRed||0))}
 function redCard(){const k=redRests();return `<div class="card"><div class="mut">${t('red')}</div><div class="big">${k} / 3</div><div class="mut">${t('left')}: ${Math.max(0,3-k)}${k>3?' · <span class="nv">'+t('redx')+'</span>':''}</div></div>`}
 function isSplit(s){const m=pauseOf(s).min;if(!s.end||m<540||m>=660)return false;const g=groups().find(x=>x.includes(s)),gs=g?g[0].start:s.start;return S.rests.some(r=>dMin(r.start,r.end)>=180&&r.start>=gs&&r.end<=s.end)}
@@ -395,7 +395,8 @@ function tripOf(s){return S.trips.find(x=>s.start>=x.start&&(!x.end||s.start<=x.
 function tripHdr(L,i){const x=tripOf(L[i]);if(i&&x===tripOf(L[i-1]))return '';const km=x?tripShifts(x).reduce((n,s)=>n+kmOf(s),0):0;return `<div class="wk">${x?t('rtl')+' '+fdt(x.start)+' → '+fdt(x.end)+' · '+km+' km':t('offtrip')}</div>`}
 function weekTot(ws){const r=range(ws,addD(ws,6));return{min:r.min+(S.adj[ws]||0),ok:r.ok}}
 function pauseOf(s){if(s.pause!=null)return{min:s.pause,man:true,on:false};const n=S.shifts.filter(x=>x.start>s.start).sort((a,b)=>a.start.localeCompare(b.start))[0];if(n)return{min:Math.max(0,dMin(s.end,n.start)),man:false,on:false};return{min:Math.max(0,dMin(s.end,nowS())),man:false,on:true}}
-function brkStat(s){const p=pauseOf(s),m=p.min,sp=m<2700&&isSplit(s);const k=m>=2700?'rw':m>=1440?'rwr':m>=660?'r11':sp?'rs':m>=540?'r9':'rl';return{p,k,c:{rw:'okc',rwr:'wnc',r11:'okc',rs:'okc',r9:'wnc',rl:'badc'}[k]}}
+function effP(s){const m=pauseOf(s).min;if(m>=1440||!s.end)return m;return Math.min(m,Math.max(0,1440-dMin(s.start,s.end)))}
+function brkStat(s){const p=pauseOf(s),m=effP(s),sp=m<2700&&isSplit(s);const k=m>=2700?'rw':m>=1440?'rwr':m>=660?'r11':sp?'rs':m>=540?'r9':'rl';return{p,k,c:{rw:'okc',rwr:'wnc',r11:'okc',rs:'okc',r9:'wnc',rl:'badc'}[k]}}
 function brkLine(){const s=S.shifts.filter(x=>x.end).sort((a,b)=>b.start.localeCompare(a.start))[0];
  if(!s)return `<div class="mut" style="margin-top:8px">${t('brk')}: <span class="nv">${t('nv')}</span></div>`;
  const b=brkStat(s);return `<div class="mut" style="margin-top:8px"><span onclick="editPause(${s.id})" style="text-decoration:underline;cursor:pointer">${t('rst')}: <b>${hm(b.p.min)}</b> ✎</span> ${b.p.man?t('paum'):b.p.on?t('ron'):t('paua')} · <span class="${b.c}">${t(b.k)}</span></div><div class="mut">${t('brk')}: <span class="nv">${t('brkn')}</span></div>`}
