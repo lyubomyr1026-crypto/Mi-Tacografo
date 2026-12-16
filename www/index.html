@@ -132,7 +132,7 @@ nav button:nth-child(1).on{box-shadow:inset 0 3px 0 #60a5fa}nav button:nth-child
 </style>
 </head>
 <body>
-<header><h1>Mi Tacógrafo<span class="v">0.4 · b57</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
+<header><h1>Mi Tacógrafo<span class="v">0.4 · b58</span></h1><button id="lg" onclick="setLang()" style="min-height:40px"></button></header>
 <div id="al"></div><main id="m"></main>
 <nav id="nv"></nav>
 <dialog id="dg"></dialog><dialog id="sh"></dialog><datalist id="cl"></datalist><datalist id="pl"></datalist>
@@ -281,7 +281,24 @@ const TXS='width:100%;height:170px;font-size:12px;margin:8px 0;background:var(--
 function txtExp(){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('cpt')}</h2><div class="mut">${t('cpn')}</div><textarea id="tx" readonly style="${TXS}"></textarea><div class="row"><button class="p" onclick="txCopy()">${t('cpb')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;$('#tx').value=JSON.stringify(S);dg.showModal()}
 function txCopy(){const x=$('#tx');x.removeAttribute('readonly');x.focus();x.select();x.setSelectionRange(0,x.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.setAttribute('readonly','');if(ok)note(t('cpd'));else if(navigator.clipboard)navigator.clipboard.writeText(x.value).then(()=>note(t('cpd')),()=>note(t('cpf')));else note(t('cpf'))}
 function txtImp(){const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('ipt')}</h2><div class="mut">${t('ipn')}</div><textarea id="tx" style="${TXS}"></textarea><div class="row"><button class="p" onclick="txDo()">${t('imp')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
-function txDo(){try{const o=JSON.parse($('#tx').value);if(!o||!Array.isArray(o.shifts))throw 0;return ask(t('impq'),()=>{try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}S=norm(o);save();$('#dg').close();render()});}catch(e){note(t('impe'))}}
+const C2O={ES:'E',FR:'F',DE:'D',BE:'B',NL:'NL',PT:'P',IT:'I',AT:'A',PL:'PL',CZ:'CZ',LU:'L',CH:'CH',GB:'GB',IE:'IRL',DK:'DK',SE:'S',NO:'N',FI:'FIN',UA:'UA',HU:'H',SK:'SK',SI:'SLO',HR:'HR',RO:'RO',BG:'BG',GR:'GR',LT:'LT',LV:'LV',EE:'EST',MA:'MA',AD:'AND'},O2C=Object.fromEntries(Object.entries(C2O).map(([a,b])=>[b,a])),CZN={ES:'Europe/Madrid',FR:'Europe/Paris',DE:'Europe/Berlin',BE:'Europe/Brussels',NL:'Europe/Amsterdam',PT:'Europe/Lisbon',IT:'Europe/Rome'},TZ='Europe/Madrid';
+function tzOff(z,ms){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-ms}
+function utc2loc(iso){if(!iso)return null;const ms=Date.parse(iso),d=new Date(ms+tzOff(TZ,ms));return d.toISOString().slice(0,16)}
+function loc2utc(l){if(!l)return null;const g=Date.parse(l+':00Z');let ms=g-tzOff(TZ,g);ms=g-tzOff(TZ,ms);return new Date(ms).toISOString().replace('.000Z','Z')}
+function adapt(o){if(!(o&&o.app==='mi-tacografo'&&Array.isArray(o.jornadas)))return o;
+ const b=JSON.parse(JSON.stringify(S)),tm={},vi=o.viajes||[];
+ b.trips=vi.map(v=>{const id=Date.parse(v.inicio);tm[v.id]=id;return{id,start:utc2loc(v.inicio),end:utc2loc(v.fin)}});
+ b.shifts=o.jornadas.map((j,i)=>({id:Date.parse(j.inicio)+i,start:utc2loc(j.inicio),startKm:j.kmInicio,sc:C2O[j.paisInicio]||j.paisInicio||'',sp:j.regionInicio||'',end:utc2loc(j.fin),endKm:j.kmFin,drive:j.conduccionMinutos||0,split:null,ec:C2O[j.paisFin]||j.paisFin||'',ep:j.regionFin||'',tripId:j.viajeId!=null?(tm[j.viajeId]||null):null,pause:null}));
+ b.rests=(o.descansos||[]).map((r,i)=>({id:Date.parse(r.inicio)+i,start:utc2loc(r.inicio),end:utc2loc(r.fin)}));
+ b.wkAs={};if(o.ajustes&&o.ajustes.antelacionDespertadorMinutos)b.lead=o.ajustes.antelacionDespertadorMinutos;return b}
+function toCris(){const co=c=>O2C[c]||c||'ES',zn=c=>CZN[co(c)]||TZ,tid={};S.trips.forEach((x,i)=>tid[x.id]=i+1);
+ const sh=S.shifts.filter(x=>x.end).slice().sort((a,b)=>a.start.localeCompare(b.start));
+ return{app:'mi-tacografo',version:1,creada:new Date().toISOString(),
+ jornadas:sh.map((x,i)=>({id:i+1,inicio:loc2utc(x.start),zonaInicio:zn(x.sc),kmInicio:x.startKm,paisInicio:co(x.sc),ciudadInicio:null,fin:loc2utc(x.end),zonaFin:zn(x.ec),kmFin:x.endKm,paisFin:co(x.ec),ciudadFin:null,conduccionMinutos:x.drive||0,conduccionApuntadaEn:null,conduccionAntesMedianocheMinutos:null,regionInicio:x.sp||null,regionFin:x.ep||null,viajeId:x.tripId?(tid[x.tripId]||null):null,observaciones:null})),
+ ajustes:{avisos:[750,780,870,900].map(m=>({minutos:m,activo:true})),paisEmpresa:'ES',paisResidencia:'ES',nombreConductor:'',zonaReferencia:null,paisesHabituales:(S.favC||[]).map(co),continentes:['EUROPA'],antelacionDespertadorMinutos:S.lead||60,salarioDiaInicio:20,salarioModo:'DIETA',salarioNomina:'0',salarioPorKm:'0',salarioPorDia:'0',ajusteSemanas:null},
+ descansos:S.rests.map((r,i)=>({id:i+1,inicio:loc2utc(r.start),zonaInicio:TZ,fin:loc2utc(r.end),zonaFin:TZ,tipo:'DESCANSO',pais:'ES',observaciones:null})),
+ viajes:S.trips.map((x,i)=>({id:i+1,nombre:'Viaje '+x.start.slice(0,10),inicio:loc2utc(x.start),zonaInicio:TZ,fin:loc2utc(x.end),zonaFin:TZ,observaciones:null})),gastos:[]}}
+function txDo(){try{const o=adapt(JSON.parse($('#tx').value));if(!o||!Array.isArray(o.shifts))throw 0;return ask(t('impq'),()=>{try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}S=norm(o);save();$('#dg').close();render()});}catch(e){note(t('impe'))}}
 let expD='',expN='';
 function expMenu(data,nm){expD=data;expN=nm;const dg=$('#dg');dg.innerHTML=`<h2 style="margin-top:0">${t('exp')}</h2><div class="row"><button class="p" onclick="txCopy()">${t('cpb')}</button>${navigator.share?`<button onclick="expShare()">${t('exps')}</button>`:''}</div><div id="ex-m" class="mut" style="margin-top:8px;font-weight:700"></div><div class="mut" style="margin-top:10px">${t('cpn')}</div><textarea id="tx" readonly style="${TXS}"></textarea><div class="row"><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;$('#tx').value=data;dg.showModal()}
 function expFile(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(expD);a.download=expN;document.body.appendChild(a);a.click();a.remove();const m=$('#ex-m');if(m)m.textContent=t('expn')+' '+expN}
@@ -571,7 +588,7 @@ function note(m){const d=document.createElement('dialog');d.style.cssText='max-w
 function ask(m,yes){const d=document.createElement('dialog');d.style.cssText='max-width:92vw;border-radius:16px;padding:18px';d.innerHTML=`<div style="white-space:pre-wrap;margin-bottom:14px">${esc(String(m))}</div><div class="row"><button type="button" data-n="1">${S.lang==='es'?'Cancelar':'Скасувати'}</button><button class="p" type="button" data-y="1">OK</button></div>`;document.body.appendChild(d);const x=()=>{try{d.close()}catch(e){}d.remove()};d.querySelector('[data-n]').onclick=x;d.querySelector('[data-y]').onclick=()=>{x();yes()};d.addEventListener('cancel',()=>d.remove());d.showModal()}
 function hist(){
   const done=S.shifts.filter(s=>s.end),km=done.reduce((n,s)=>n+kmOf(s),0),dr=done.reduce((n,s)=>n+(s.drive||0),0);
-  let h=weekView()+`<div class="card"><div class="mut">${t('all')}</div><div class="row"><div><div class="big">${km}</div><div class="mut">km</div></div><div><div class="big">${hm(dr)}</div><div class="mut">${t('drv')}</div></div></div></div><div class="card"><div class="row"><button class="p" onclick="exp()">${t('exp')}</button><button onclick="$('#fi').click()">${t('imp')}</button></div>${natP()&&natP().SaveFile?`<button class="full" style="margin-top:8px" onclick="autoToggle()">${autoLbl()}</button>`:''}<div class="row" style="margin-top:10px"><button onclick="txtExp()">${t('cpt')}</button><button onclick="txtImp()">${t('ipt')}</button></div><div class="row" style="margin-top:10px"><button onclick="bkOpen()">☁ ${bkT('Відновити з сервера','Restaurar del servidor')}</button></div><div class="mut" id="bk-s" style="margin-top:8px">${bkText()}</div><input id="fi" type="file" accept=".json,application/json" hidden onchange="imp(this)"></div><h2>${t('shifts')}</h2><div class="card">`;
+  let h=weekView()+`<div class="card"><div class="mut">${t('all')}</div><div class="row"><div><div class="big">${km}</div><div class="mut">km</div></div><div><div class="big">${hm(dr)}</div><div class="mut">${t('drv')}</div></div></div></div><div class="card"><div class="row"><button class="p" onclick="exp()">${t('exp')}</button><button class="p" onclick="exp(1)">↗ Mi-Tacografo (Cristina)</button><button onclick="$('#fi').click()">${t('imp')}</button></div>${natP()&&natP().SaveFile?`<button class="full" style="margin-top:8px" onclick="autoToggle()">${autoLbl()}</button>`:''}<div class="row" style="margin-top:10px"><button onclick="txtExp()">${t('cpt')}</button><button onclick="txtImp()">${t('ipt')}</button></div><div class="row" style="margin-top:10px"><button onclick="bkOpen()">☁ ${bkT('Відновити з сервера','Restaurar del servidor')}</button></div><div class="mut" id="bk-s" style="margin-top:8px">${bkText()}</div><input id="fi" type="file" accept=".json,application/json" hidden onchange="imp(this)"></div><h2>${t('shifts')}</h2><div class="card">`;
   const L2=[...S.shifts].sort((a,b)=>b.start.localeCompare(a.start));
   h+=L2.length?L2.map((s,i)=>tripHdr(L2,i)+shRow(s)).join(''):`<div class="mut">${t('nodata')}</div>`;
   h+=`</div><button class="full" style="margin:0 0 12px" onclick="addShift()">${t('addm')}</button><button class="p full" onclick="repOpen(14)">${t('rep')}</button>`;
@@ -602,13 +619,13 @@ function editAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),dg=$('#dg'),f
  dg.innerHTML=`<h2 style="margin-top:0">${t('adj')}</h2><div class="mut">${t('adjt')}</div><h2>${t('pw')} (${dm(pw)})</h2>${f('a1',S.adj[pw]||0)}<h2>${t('cw')} (${dm(ws)})</h2>${f('a2',S.adj[ws]||0)}${fld('a3',t('adjx'),S.adjExt[ws]||0,'number','min="0" max="2"')}${fld('a4',t('adjr'),S.adjRed||0,'number','min="0" max="3"')}${fld('a5',t('wklast'),S.lastWk||'','datetime-local')}<div class="row" style="margin-top:12px"><button class="p" onclick="saveAdj()">${t('save')}</button><button onclick="$('#dg').close()">${t('cancel')}</button></div>`;dg.showModal()}
 function saveAdj(){const ws=mon(nowS().slice(0,10)),pw=addD(ws,-7),g=id=>Math.max(0,(parseInt(v(id+'h'),10)||0)*60+(parseInt(v(id+'m'),10)||0));
  S.adj[pw]=g('a1');S.adj[ws]=g('a2');S.adjExt[ws]=Math.min(2,Math.max(0,parseInt(v('a3'),10)||0));S.adjRed=Math.min(3,Math.max(0,parseInt(v('a4'),10)||0));S.lastWk=v('a5');save();$('#dg').close();render()}
-function exp(){
-  const nm='mi-tacografo-'+nowS().slice(0,10)+'.json';
-  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){const C=window.Capacitor,P=C.Plugins||{},dt=JSON.stringify(S,null,1),fail=e=>{const em=String((e&&e.message)||e);if(!/cancel/i.test(em))note(em)};
+function exp(cris){
+  const nm=(cris?'mi-tacografo-cristina-':'mi-tacografo-')+nowS().slice(0,10)+'.json',OB=cris?toCris():S;
+  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){const C=window.Capacitor,P=C.Plugins||{},dt=JSON.stringify(OB,null,1),fail=e=>{const em=String((e&&e.message)||e);if(!/cancel/i.test(em))note(em)};
    if(P.SaveFile){P.SaveFile.save({filename:nm,data:dt}).catch(fail);return}
    const FS=P.Filesystem||C.registerPlugin('Filesystem'),SH=P.Share||C.registerPlugin('Share');
    FS.writeFile({path:nm,data:dt,directory:'CACHE',encoding:'utf8'}).then(r=>SH.share({title:nm,url:r.uri,dialogTitle:nm})).catch(fail);return}
-  const data=JSON.stringify(S,null,1);
+  const data=JSON.stringify(OB,null,1);
   if(!(window.claude&&claude.use)){expAlt(data,nm);return}
   claude.use('downloads').then(d=>{if(!d){expAlt(data,nm);return}
    return d.save({filename:nm,data}).catch(e=>{if(e&&e.code==='declined')return;expAlt(data,nm)})}).catch(()=>expAlt(data,nm))}
@@ -618,7 +635,7 @@ function expAlt(data,nm){try{const f=new File([data],nm,{type:'application/json'
  catch(e){note(S.lang==='es'?'No se pudo guardar el archivo. Usa el botón de copiar texto.':'Не вдалося зберегти файл. Скористайся кнопкою копіювання тексту.')}}
 function imp(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!Array.isArray(o.shifts))throw 0;
+  r.onload=()=>{try{const o=adapt(JSON.parse(r.result));if(!o||!Array.isArray(o.shifts))throw 0;
     return ask(t('impq'),()=>{
     try{localStorage.setItem(KEY+'.backup',JSON.stringify(S))}catch(e){}
     S=norm(o);S.lang=S.lang||'uk';save();render()});}catch(e){note(t('impe'))}};
